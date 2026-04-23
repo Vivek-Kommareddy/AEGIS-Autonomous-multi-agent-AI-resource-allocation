@@ -10,7 +10,6 @@
   <img alt="React"   src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white">
   <img alt="Claude"  src="https://img.shields.io/badge/Claude-Skills-8b6ef7">
   <img alt="Tests"   src="https://img.shields.io/badge/tests-40%2B%20passing-green">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
 > **Live on AWS (v1.1)** — Dashboard: http://aegis-dev-089029532020.s3-website-us-east-1.amazonaws.com · API: `https://25q9m595m8.execute-api.us-east-1.amazonaws.com/dev` · Region: `us-east-1` · Stack: `aegis-stack`. Serverless: S3 static site + Lambda-wrapped FastAPI (via Mangum) behind API Gateway + a second Lambda fired by an EventBridge 1-minute schedule that advances a simulation tick and persists to DynamoDB (`archon-memory-dev`). Inside AWS Free Tier.
@@ -616,8 +615,25 @@ Open an issue to discuss larger changes before starting a PR.
 ---
 
 ## 17. License
+Copyright (c) 2026 Vivek Kommareddy
 
-MIT — see `LICENSE` file.
+All rights reserved.
+
+This software and associated documentation files (the "Software") are the exclusive property of the author.
+
+No permission is granted to use, copy, modify, merge, publish, distribute, sublicense, or sell copies of the Software without explicit prior written consent from the author.
+
+Any individual or organization wishing to use this Software must contact the author to obtain a commercial or usage license.
+
+Unauthorized use is strictly prohibited.
+
+For licensing inquiries, contact: kommareddyvivek27@gmail.com
+
+---
+
+<div align="center">
+
+**✦ ARCHITECTED BY VIVEK KOMMAREDDY ✦**
 
 ---
 
