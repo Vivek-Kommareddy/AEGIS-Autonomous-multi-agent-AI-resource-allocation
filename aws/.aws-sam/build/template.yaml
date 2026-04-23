@@ -1,0 +1,206 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: "Aegis \u2014 Autonomous Enterprise Resource Economy Deployed on AWS\
+  \ using ECS Fargate (container) + API Gateway WebSocket + DynamoDB + S3\n"
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+    - dev
+    - staging
+    - prod
+  AnthropicApiKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Anthropic API key (leave empty to use mock Claude)
+  UseRealClaude:
+    Type: String
+    Default: 'false'
+    AllowedValues:
+    - 'true'
+    - 'false'
+  MaxTicks:
+    Type: Number
+    Default: 30
+  TickInterval:
+    Type: Number
+    Default: 2
+Globals:
+  Function:
+    Runtime: python3.9
+    Timeout: 30
+    MemorySize: 512
+    Environment:
+      Variables:
+        ENVIRONMENT:
+          Ref: Environment
+        USE_REAL_CLAUDE:
+          Ref: UseRealClaude
+        ANTHROPIC_API_KEY:
+          Ref: AnthropicApiKey
+        MAX_TICKS:
+          Ref: MaxTicks
+        TICK_INTERVAL:
+          Ref: TickInterval
+        DYNAMODB_TABLE:
+          Ref: AegisMemoryTable
+Resources:
+  AegisMemoryTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName:
+        Fn::Sub: archon-memory-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+      - AttributeName: agent_id
+        AttributeType: S
+      - AttributeName: tick
+        AttributeType: N
+      KeySchema:
+      - AttributeName: agent_id
+        KeyType: HASH
+      - AttributeName: tick
+        KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      Tags:
+      - Key: Project
+        Value: Aegis
+  AegisBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName:
+        Fn::Sub: aegis-${Environment}-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+      CorsConfiguration:
+        CorsRules:
+        - AllowedOrigins:
+          - '*'
+          AllowedMethods:
+          - GET
+          MaxAge: 3600
+      Tags:
+      - Key: Project
+        Value: Aegis
+  AegisBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket:
+        Ref: AegisBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Action:
+          - s3:GetObject
+          Effect: Allow
+          Resource:
+            Fn::Sub: arn:aws:s3:::${AegisBucket}/*
+          Principal: '*'
+  AegisAgentQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName:
+        Fn::Sub: aegis-agent-messages-${Environment}
+      VisibilityTimeout: 30
+      MessageRetentionPeriod: 300
+      Tags:
+      - Key: Project
+        Value: Aegis
+  AegisTickFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName:
+        Fn::Sub: aegis-tick-${Environment}
+      CodeUri: AegisTickFunction
+      Handler: api.lambda_handler.handler
+      Description: "Runs one simulation tick \u2014 invoked by EventBridge scheduler"
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: AegisMemoryTable
+      - SQSSendMessagePolicy:
+          QueueName:
+            Fn::GetAtt:
+            - AegisAgentQueue
+            - QueueName
+      - S3WritePolicy:
+          BucketName:
+            Ref: AegisBucket
+      Events:
+        TickSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 minute)
+            Enabled: false
+      Tags:
+        Project: Aegis
+    Metadata:
+      SamResourceId: AegisTickFunction
+  AegisApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName:
+        Fn::Sub: aegis-api-${Environment}
+      CodeUri: AegisApiFunction
+      Handler: api.lambda_handler.api_handler
+      Description: Handles REST API requests (start/stop/state) - v4
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: AegisMemoryTable
+      - SQSSendMessagePolicy:
+          QueueName:
+            Fn::GetAtt:
+            - AegisAgentQueue
+            - QueueName
+      Events:
+        ApiProxy:
+          Type: Api
+          Properties:
+            RestApiId:
+              Ref: AegisRestApi
+            Path: /api/{proxy+}
+            Method: ANY
+      Tags:
+        Project: Aegis
+    Metadata:
+      SamResourceId: AegisApiFunction
+  AegisRestApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name:
+        Fn::Sub: aegis-api-${Environment}
+      StageName:
+        Ref: Environment
+      Cors:
+        AllowOrigin: '''*'''
+        AllowHeaders: '''Content-Type,X-Amz-Date,Authorization'''
+        AllowMethods: '''GET,POST,OPTIONS'''
+Outputs:
+  ApiUrl:
+    Description: Aegis REST API URL
+    Value:
+      Fn::Sub: https://${AegisRestApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}
+  FrontendUrl:
+    Description: Aegis Live Dashboard (S3)
+    Value:
+      Fn::GetAtt:
+      - AegisBucket
+      - WebsiteURL
+  MemoryTableName:
+    Description: DynamoDB memory table
+    Value:
+      Ref: AegisMemoryTable
+  AgentQueueUrl:
+    Description: SQS Agent Message Queue URL
+    Value:
+      Ref: AegisAgentQueue

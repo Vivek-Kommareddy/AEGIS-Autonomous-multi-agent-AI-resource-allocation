@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AEGIS — Autonomous Resource Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.5/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#07091a;--s1:#0b0e22;--s2:#0f1228;--s3:#141730;--s4:#1a1f3d;--s5:#202548;
+  --border:#1e2448;--border2:#262d5a;
+  --text:#eaeffe;--sub:#8090c0;--dim:#3a4478;--dimmer:#252c58;
+  --blue:#5b8ef5;--blue2:#3a6fe0;--blue-g:rgba(91,142,245,.2);
+  --purple:#8b6ef7;--cyan:#1ec8e6;--teal:#0fb9a0;
+  --green:#0fd97a;--amber:#f5b024;--red:#f54b5e;--orange:#ff7c45;--pink:#e040fb;
+  font-family:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-size:13px;overflow:hidden;height:100vh;}
+button{font-family:inherit;cursor:pointer;border:none;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ── Shell ── */
+.app{display:grid;grid-template-columns:200px 1fr;height:100vh;overflow:hidden;}
+
+/* ════ SIDEBAR ════ */
+.sidebar{
+  background:var(--s1);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:0;overflow:hidden;
+}
+.sb-brand{
+  padding:18px 16px 14px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sb-logo{
+  width:32px;height:32px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,#5b8ef5,#8b6ef7);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;box-shadow:0 0 16px rgba(91,142,245,.4);
+}
+.sb-brand-name{font-size:14px;font-weight:800;letter-spacing:.01em;
+  background:linear-gradient(135deg,#5b8ef5,#8b6ef7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sb-brand-tag{font-size:9px;color:var(--dim);letter-spacing:.05em;}
+.sb-nav{padding:10px 8px;flex:1;}
+.sb-section{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--dim);padding:10px 8px 4px;margin-top:4px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:8px;
+  font-size:12px;font-weight:500;color:var(--sub);
+  transition:all .18s;cursor:pointer;margin-bottom:2px;
+}
+.nav-item:hover{background:var(--s3);color:var(--text);}
+.nav-item.active{
+  background:linear-gradient(135deg,rgba(91,142,245,.18),rgba(139,110,247,.1));
+  color:var(--blue);font-weight:600;
+  box-shadow:inset 0 0 0 1px rgba(91,142,245,.25);
+}
+.nav-icon{width:24px;height:24px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.nav-item.active .nav-icon{background:rgba(91,142,245,.2);}
+.sb-footer{padding:12px 16px;border-top:1px solid var(--border);margin-top:auto;}
+.ws-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);}
+.ws-pip{width:7px;height:7px;border-radius:50%;}
+.ws-on{background:var(--green);box-shadow:0 0 5px var(--green);}
+.ws-off{background:var(--red);}
+
+/* ════ TOPBAR ════ */
+.topbar{
+  background:var(--s1);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:14px;
+  height:56px;flex-shrink:0;
+}
+.tb-title{font-size:14px;font-weight:700;color:var(--text);}
+.tb-sub{font-size:10px;color:var(--dim);}
+.tb-div{width:1px;height:28px;background:var(--border);flex-shrink:0;}
+.kpi-row{display:flex;gap:6px;}
+.kpi{background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  padding:5px 13px;text-align:center;min-width:80px;}
+.kpi-l{font-size:8.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;}
+.kpi-v{font-size:15px;font-weight:700;line-height:1.25;}
+.tb-gap{flex:1;}
+.speed-row{display:flex;align-items:center;gap:8px;}
+.speed-row label{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;}
+.speed-row input[type=range]{width:80px;accent-color:var(--blue);cursor:pointer;}
+.speed-v{font-size:10px;font-weight:700;color:var(--blue);min-width:24px;}
+.status-pill{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;}
+.st-idle  {background:rgba(58,68,120,.25);color:var(--sub);}
+.st-run   {background:rgba(15,217,122,.1);color:var(--green);animation:blink 2s infinite;}
+.st-pause {background:rgba(245,176,36,.1);color:var(--amber);}
+.st-done  {background:rgba(139,110,247,.1);color:var(--purple);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.6;}}
+.ctrl-row{display:flex;gap:5px;}
+.cbtn{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;transition:all .15s;}
+.cbtn:disabled{opacity:.3;cursor:not-allowed;}
+.cb-go   {background:#1b45c8;color:#fff;}.cb-go:hover:not(:disabled){background:#1a3fbe;}
+.cb-p    {background:var(--s3);color:var(--text);border:1px solid var(--border);}
+.cb-p:hover:not(:disabled){background:var(--s4);}
+.cb-s    {background:transparent;color:var(--amber);border:1px solid rgba(245,176,36,.35);}
+.cb-s:hover:not(:disabled){background:rgba(245,176,36,.1);}
+.cb-r    {background:transparent;color:var(--red);border:1px solid rgba(245,75,94,.3);}
+.cb-r:hover{background:rgba(245,75,94,.08);}
+
+/* ── View container ── */
+.main{display:flex;flex-direction:column;overflow:hidden;}
+.view{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+
+/* ════ OVERVIEW ════ */
+.ov{overflow-y:auto;height:100%;padding:28px 32px;display:flex;flex-direction:column;gap:32px;}
+
+/* Hero */
+.ov-hero{
+  background:linear-gradient(135deg,rgba(91,142,245,.07) 0%,rgba(139,110,247,.06) 50%,rgba(0,0,0,0) 100%);
+  border:1px solid rgba(91,142,245,.18);border-radius:16px;padding:32px 36px;
+  display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;
+}
+.ov-hero-left h1{font-size:26px;font-weight:900;letter-spacing:-.01em;margin-bottom:12px;
+  background:linear-gradient(135deg,#5b8ef5 0%,#8b6ef7 50%,#1ec8e6 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.15;}
+.ov-hero-left p{font-size:14px;line-height:1.75;color:#9aacd4;max-width:540px;}
+.ov-hero-right{display:flex;flex-direction:column;gap:10px;min-width:240px;}
+.hero-stat{
+  background:rgba(11,14,34,.6);border:1px solid var(--border);border-radius:10px;
+  padding:12px 16px;display:flex;align-items:center;gap:12px;
+}
+.hero-stat-ico{font-size:22px;}
+.hero-stat-n{font-size:17px;font-weight:800;color:var(--text);display:block;}
+.hero-stat-l{font-size:10px;color:var(--sub);display:block;margin-top:1px;}
+.hero-go{
+  margin-top:8px;padding:10px 20px;border-radius:9px;border:none;
+  background:linear-gradient(135deg,#1b45c8,#5b1de0);color:#fff;
+  font-size:13px;font-weight:700;letter-spacing:.02em;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:8px;
+  box-shadow:0 4px 20px rgba(91,142,245,.35);
+}
+.hero-go:hover{transform:translateY(-1px);box-shadow:0 6px 26px rgba(91,142,245,.45);}
+
+/* How it works */
+.how-section h2{font-size:17px;font-weight:800;color:var(--text);margin-bottom:20px;}
+.how-flow{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:4px;}
+.how-step{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  min-width:108px;flex-shrink:0;position:relative;
+}
+.how-step:not(:last-child)::after{
+  content:'→';position:absolute;right:-14px;top:20px;
+  font-size:18px;color:var(--dim);font-weight:700;
+}
+.how-num{
+  width:42px;height:42px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  margin-bottom:10px;
+}
+.how-step-title{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.how-step-desc{font-size:10px;color:var(--sub);line-height:1.45;}
+
+/* Agents grid */
+.agents-section h2{font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;}
+.agents-section p{font-size:13px;color:var(--sub);margin-bottom:20px;line-height:1.6;}
+.agents-group{margin-bottom:20px;}
+.agents-group-title{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.agents-group-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.agents-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.ag-card{
+  background:var(--s2);border:1px solid var(--border);border-radius:12px;
+  padding:16px;cursor:pointer;transition:all .2s;
+}
+.ag-card:hover{border-color:var(--border2);background:var(--s3);transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.ag-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.ag-emoji{font-size:26px;}
+.ag-prio{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;}
+.pp-critical{background:rgba(245,75,94,.18);color:var(--red);}
+.pp-high    {background:rgba(255,124,69,.15);color:var(--orange);}
+.pp-normal  {background:rgba(91,142,245,.15);color:var(--blue);}
+.pp-low     {background:rgba(58,68,120,.2);color:var(--sub);}
+.ag-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.ag-role{font-size:10px;color:var(--sub);margin-bottom:8px;}
+.ag-desc{font-size:11px;color:#7888b8;line-height:1.5;}
+.ag-skills{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;}
+.ag-skill{font-size:9px;background:rgba(91,142,245,.1);border:1px solid rgba(91,142,245,.2);
+  color:var(--blue);padding:2px 7px;border-radius:3px;}
+
+/* ════ ECONOMY VIEW ════ */
+.economy{display:grid;grid-template-columns:1fr 430px;grid-template-rows:1fr auto;
+  overflow:hidden;height:100%;}
+.net-col{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;
+  border-right:1px solid var(--border);overflow:hidden;}
+
+/* Network card */
+.net-card{flex:1;position:relative;display:flex;flex-direction:column;overflow:hidden;}
+.net-header{padding:12px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(11,14,34,.9);flex-shrink:0;}
+.net-header-left .nt{font-size:13px;font-weight:700;color:var(--text);}
+.net-header-left .ns{font-size:10px;color:var(--dim);margin-top:2px;}
+.net-header-right{font-size:10px;color:var(--dim);}
+.net-body{flex:1;position:relative;}
+.net-body>div{position:absolute;inset:0;}
+
+/* Instructional banner — shown above graph when engine is running */
+.net-hint{display:flex;align-items:center;gap:10px;padding:8px 18px;
+  background:linear-gradient(90deg,rgba(91,142,245,.10),rgba(139,110,247,.06));
+  border-bottom:1px solid rgba(91,142,245,.25);flex-shrink:0;
+  animation:hintFade .4s ease-out;}
+.net-hint-icon{font-size:15px;filter:drop-shadow(0 0 4px rgba(91,142,245,.6));}
+.net-hint-text{font-size:11px;color:var(--text);line-height:1.45;}
+.net-hint-text b{color:var(--blue);font-weight:700;}
+@keyframes hintFade{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+.pulse-legend{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  display:flex;gap:12px;padding:7px 18px;
+  background:rgba(11,14,34,.82);border:1px solid var(--border);
+  border-radius:24px;z-index:5;
+}
+.pl{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--sub);}
+.pldot{width:8px;height:8px;border-radius:50%;}
+
+/* Charts below network */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;flex-shrink:0;height:150px;
+  border-top:1px solid var(--border);}
+.chart-card{background:var(--s1);display:flex;flex-direction:column;overflow:hidden;}
+.chart-card+.chart-card{border-left:1px solid var(--border);}
+.chart-h{padding:7px 14px;font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--border);flex-shrink:0;}
+.chart-b{flex:1;position:relative;padding:4px 8px;}
+.chart-b canvas{width:100%!important;height:100%!important;}
+
+/* Right workspace */
+.workspace{grid-column:2;grid-row:1/3;background:var(--s1);
+  display:flex;flex-direction:column;overflow:hidden;}
+.ws-hdr{padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0;
+  background:linear-gradient(90deg,rgba(91,142,245,.05),transparent);}
+.ws-title{font-size:13px;font-weight:700;color:var(--text);}
+.ws-sub{font-size:10px;color:var(--dim);margin-top:2px;line-height:1.4;}
+
+/* Controls region (scenarios + injections) — fixed, no scrolling */
+.ws-controls{flex-shrink:0;border-bottom:1px solid var(--border);}
+
+/* Scenario cards — compact */
+.scen-cards{padding:8px 10px;display:flex;flex-direction:column;gap:4px;
+  border-bottom:1px solid var(--border);}
+.scen-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--dim);margin-bottom:4px;}
+.scen-card{
+  border-radius:7px;border:1px solid var(--border);padding:6px 9px;
+  cursor:pointer;transition:all .18s;background:var(--s2);
+}
+.scen-card:hover{border-color:var(--border2);background:var(--s3);}
+.scen-card.active{border-color:var(--blue);background:rgba(91,142,245,.07);}
+.scen-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;gap:6px;}
+.scen-name{font-size:10.5px;font-weight:700;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;}
+.scen-tag{font-size:8px;padding:1px 6px;border-radius:3px;font-weight:600;flex-shrink:0;}
+.scen-desc{font-size:9.5px;color:var(--sub);line-height:1.35;margin-bottom:0;
+  overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;}
+.scen-card.active .scen-desc{-webkit-line-clamp:unset;display:block;margin-bottom:4px;}
+.scen-bars{display:none;}
+.scen-card.active .scen-bars{display:flex;flex-direction:column;gap:2px;}
+.sbar-row{display:flex;align-items:center;gap:6px;}
+.sbar-l{font-size:9px;color:var(--dim);width:44px;text-align:right;}
+.sbar-track{flex:1;height:3px;border-radius:3px;background:var(--border);overflow:hidden;}
+.sbar-fill{height:100%;border-radius:3px;}
+.sbar-pct{font-size:9px;color:var(--sub);min-width:26px;}
+
+/* Inject cards — compact */
+.inject-section{padding:8px 10px;border-bottom:1px solid var(--border);}
+.inject-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.inj-card{
+  background:rgba(245,75,94,.05);border:1px solid rgba(245,75,94,.18);
+  border-radius:7px;padding:6px 8px;cursor:pointer;transition:all .18s;
+  min-width:0;
+}
+.inj-card:hover:not(.disabled){background:rgba(245,75,94,.12);border-color:rgba(245,75,94,.35);}
+.inj-card.disabled{opacity:.4;cursor:not-allowed;}
+.inj-icon{font-size:15px;margin-bottom:2px;line-height:1;}
+.inj-name{font-size:10.5px;font-weight:700;color:var(--text);margin-bottom:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.inj-desc{font-size:9.5px;color:var(--sub);line-height:1.3;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.inj-agents{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;}
+.inj-agent-tag{font-size:8.5px;background:var(--s3);padding:1px 5px;border-radius:3px;color:var(--sub);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
+
+/* Tick tabs */
+.tick-tabs{display:flex;gap:3px;padding:8px 10px;border-bottom:1px solid var(--border);
+  overflow-x:auto;flex-shrink:0;}
+.ttab{padding:4px 10px;border-radius:5px;font-size:10px;font-weight:600;
+  background:transparent;color:var(--dim);transition:all .15s;white-space:nowrap;}
+.ttab:hover{background:var(--s3);color:var(--sub);}
+.ttab.active{background:rgba(91,142,245,.15);color:var(--blue);
+  box-shadow:0 0 0 1px rgba(91,142,245,.3);}
+
+/* Negotiation thread */
+.thread{overflow-y:auto;flex:1;padding:10px;}
+.thread-empty{padding:28px 20px;text-align:center;color:var(--dim);line-height:1.8;font-size:12px;}
+.thread-empty h3{font-size:14px;color:var(--sub);margin-bottom:8px;}
+.phase-block{margin-bottom:10px;border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;background:var(--s2);}
+.phase-hdr{display:flex;align-items:center;gap:8px;padding:8px 12px;
+  border-bottom:1px solid var(--border);}
+.phase-icon{font-size:14px;flex-shrink:0;}
+.phase-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.phase-count{font-size:9px;margin-left:auto;opacity:.6;flex-shrink:0;
+  background:rgba(255,255,255,.04);padding:2px 7px;border-radius:4px;}
+.msg-list{display:flex;flex-direction:column;}
+.msg{padding:12px 14px;border-top:1px solid rgba(30,36,72,.6);}
+.msg:first-child{border-top:none;}
+
+/* Redesigned header row: avatar + name/role stack + priority tag pinned right */
+.msg-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;min-width:0;}
+.msg-av{width:30px;height:30px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:15px;}
+.msg-who{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.msg-name{font-size:11px;font-weight:700;letter-spacing:.03em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25;}
+.msg-role{font-size:9.5px;color:var(--dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;}
+.msg-top .ag-prio{flex-shrink:0;align-self:center;margin-left:4px;}
+
+.msg-body{font-size:12px;color:#9aaecf;line-height:1.6;
+  word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap;}
+.msg-meta{display:flex;align-items:center;margin-top:8px;gap:6px;}
+.r-toggle{font-size:9.5px;color:var(--blue);background:transparent;
+  display:inline-flex;align-items:center;gap:4px;margin-left:auto;
+  padding:4px 9px;border-radius:5px;border:1px solid rgba(91,142,245,.25);
+  transition:background .15s,border-color .15s;white-space:nowrap;flex-shrink:0;}
+.r-toggle:hover{background:rgba(91,142,245,.12);border-color:rgba(91,142,245,.45);}
+.r-box{margin-top:8px;padding:10px 12px;border-radius:7px;
+  background:rgba(91,142,245,.06);border:1px solid rgba(91,142,245,.15);
+  font-size:11px;color:#8a9cc4;line-height:1.65;font-style:italic;
+  word-break:break-word;overflow-wrap:anywhere;}
+
+.outcome-card{margin:8px 0 0;padding:12px 14px;border-radius:9px;
+  background:linear-gradient(135deg,rgba(15,217,122,.07),rgba(91,142,245,.05));
+  border:1px solid rgba(15,217,122,.18);}
+.outcome-title{font-size:9.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.09em;color:var(--green);margin-bottom:10px;}
+.outcome-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.oi{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.oi-l{font-size:9px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.oi-v{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ════ AUDIT ════ */
+.audit{display:grid;grid-template-columns:260px 1fr;height:100%;overflow:hidden;}
+.audit-list{background:var(--s1);border-right:1px solid var(--border);overflow-y:auto;}
+.audit-detail{background:var(--bg);padding:24px;overflow-y:auto;}
+.a-row{padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.a-row:hover{background:var(--s2);}
+.a-row.sel{background:rgba(91,142,245,.07);border-left:2px solid var(--blue);}
+.a-head{display:flex;align-items:center;gap:8px;}
+.a-tick{font-size:12px;font-weight:700;color:var(--text);}
+.a-eff{font-size:11px;font-weight:700;margin-left:auto;}
+.a-sub{font-size:10px;color:var(--dim);margin-top:3px;}
+.sec-h{padding:10px 14px;font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--border);}
+
+/* ════ PERSONAS (Overview) ════ */
+.personas-section h2{font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;}
+.personas-section .subh{font-size:13px;color:var(--sub);margin-bottom:20px;line-height:1.6;}
+.personas-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.persona-card{
+  background:var(--s2);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;transition:all .2s;
+}
+.persona-card:hover{border-color:var(--border2);background:var(--s3);
+  transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.persona-ico{font-size:24px;margin-bottom:8px;}
+.persona-name{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.persona-role{font-size:10px;color:var(--sub);margin-bottom:8px;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:600;}
+.persona-use{font-size:11px;color:#8898c0;line-height:1.55;margin-bottom:8px;}
+.persona-wins{display:flex;flex-direction:column;gap:4px;}
+.persona-win{font-size:10px;color:#93c5fd;display:flex;align-items:flex-start;gap:5px;
+  line-height:1.45;}
+.persona-win::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
+
+/* ════ PLAYBOOK / FAQ ════ */
+.playbook{overflow-y:auto;height:100%;padding:28px 32px;display:flex;flex-direction:column;gap:24px;}
+.pb-hero{background:linear-gradient(135deg,rgba(139,110,247,.07),rgba(30,200,230,.05));
+  border:1px solid rgba(139,110,247,.18);border-radius:14px;padding:24px 30px;}
+.pb-hero h1{font-size:22px;font-weight:900;margin-bottom:8px;
+  background:linear-gradient(135deg,#8b6ef7,#1ec8e6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.pb-hero p{font-size:13px;color:#9aacd4;line-height:1.65;max-width:780px;}
+.pb-section{display:flex;flex-direction:column;gap:10px;}
+.pb-section h2{font-size:15px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.pb-section .pb-sub{font-size:11px;color:var(--dim);margin-bottom:10px;}
+.pb-card{background:var(--s2);border:1px solid var(--border);border-radius:10px;
+  padding:14px 18px;transition:border-color .15s;}
+.pb-card:hover{border-color:var(--border2);}
+.pb-q{display:flex;align-items:flex-start;gap:10px;font-size:13px;font-weight:700;
+  color:var(--text);line-height:1.5;}
+.pb-q-badge{font-size:9px;font-weight:700;color:var(--blue);background:rgba(91,142,245,.12);
+  border:1px solid rgba(91,142,245,.25);padding:2px 7px;border-radius:4px;flex-shrink:0;
+  margin-top:2px;letter-spacing:.04em;}
+.pb-a{font-size:12px;color:#8898c0;line-height:1.7;margin-top:8px;padding-left:32px;}
+.pb-a strong{color:var(--text);}
+.pb-a code{font-family:ui-monospace,Menlo,monospace;font-size:11px;
+  background:var(--s3);padding:1px 6px;border-radius:4px;color:#93c5fd;}
+.pb-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.pb-step{background:var(--s2);border:1px solid var(--border);border-radius:10px;
+  padding:14px;display:flex;flex-direction:column;gap:6px;}
+.pb-step-num{font-size:10px;font-weight:700;color:var(--blue);
+  text-transform:uppercase;letter-spacing:.08em;}
+.pb-step-title{font-size:12px;font-weight:700;color:var(--text);}
+.pb-step-desc{font-size:11px;color:var(--sub);line-height:1.5;}
+.pb-glossary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.pb-term{background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;font-size:11px;line-height:1.5;}
+.pb-term-t{font-weight:700;color:var(--cyan);font-size:12px;margin-bottom:3px;}
+.pb-term-d{color:var(--sub);}
+
+/* ════ MODAL ════ */
+.modal-bg{position:fixed;inset:0;background:rgba(7,9,26,.88);display:flex;
+  align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(7px);}
+.modal{background:var(--s2);border:1px solid var(--border2);border-radius:14px;
+  max-width:600px;width:92%;max-height:86vh;overflow-y:auto;
+  box-shadow:0 32px 80px rgba(0,0,0,.7);}
+.modal-h{padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;}
+.modal-ico{font-size:30px;}
+.modal-nm{font-size:17px;font-weight:800;}
+.modal-rl{font-size:11px;color:var(--dim);margin-top:2px;}
+.modal-x{margin-left:auto;background:transparent;border:1px solid var(--border);
+  color:var(--sub);width:28px;height:28px;border-radius:6px;font-size:15px;}
+.modal-x:hover{color:var(--text);background:var(--s3);}
+.modal-b{padding:18px 24px;}
+.ms{margin-bottom:18px;}
+.ms h3{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--blue);margin-bottom:8px;}
+.ms p{font-size:12.5px;line-height:1.65;color:#8898c0;}
+.ms-kv{display:grid;grid-template-columns:140px 1fr;gap:5px 10px;font-size:12px;}
+.mk{color:var(--dim);}
+.mv{color:var(--text);font-weight:500;}
+.skill-wrap{display:flex;flex-wrap:wrap;gap:5px;}
+.skill-tag{background:rgba(91,142,245,.12);border:1px solid rgba(91,142,245,.25);
+  border-radius:4px;padding:3px 9px;font-size:10px;color:#93c5fd;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
+
+// --- AWS PROD AUTO-CONFIG ---
+const isProd = true;
+const API = "https://61cyg46136.execute-api.us-east-1.amazonaws.com/dev";
+const WS = null; // Lambda doesn't support easy WS; polling will be used
+const post=p=>fetch(`${API}${p}`,{method:'POST'}).catch(()=>{});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ═══════════════════════════════════════════ */
+/* DATA                                         */
+/* ═══════════════════════════════════════════ */
+const AG={
+  fraud_detection:{e:'🛡️',c:'#f54b5e',p:'critical',
+    n:'Fraud Detection',r:'Real-time Fraud Engine',
+    d:'Monitors every transaction in real-time. P0 system — missed fraud = direct financial loss. Never cut; always protected by the Reliability Guard.',
+    impact:'$500K/hr SLA breach cost',sla:'P99 latency ≤ 100ms',
+    skills:['resource_request','negotiation','strategy_update']},
+  payments_api:{e:'💳',c:'#ff7c45',p:'high',
+    n:'Payments API',r:'Payment Processing Gateway',
+    d:'Handles all payment transactions. Requires consistent low latency. Personality is aggressive — bids high and negotiates hard.',
+    impact:'$200K/min downtime',sla:'10,000 TPS sustained',
+    skills:['resource_request','negotiation','strategy_update']},
+  analytics:{e:'📊',c:'#5b8ef5',p:'normal',
+    n:'Analytics Engine',r:'Batch Analytics Processor',
+    d:'Runs business data pipelines. Can defer up to 3 cycles. Accepts cuts gracefully when budget is tight.',
+    impact:'Delayed executive reporting',sla:'Batch within 4-hour window',
+    skills:['resource_request','negotiation','strategy_update']},
+  ml_training:{e:'🧠',c:'#8b6ef7',p:'low',
+    n:'ML Training',r:'Model Retraining Pipeline',
+    d:'Retrains prediction models. GPU-intensive. Can defer 5 cycles. Lowest priority but fights for GPU allocation.',
+    impact:'Model accuracy degrades over time',sla:'Model refresh in 24h',
+    skills:['resource_request','negotiation','strategy_update']},
+  cost_controller:{e:'💰',c:'#f5b024',p:'high',
+    n:'Cost Controller',r:'Budget Enforcement',
+    d:'Reviews total budget every cycle and issues WITHIN / TIGHT / OVER_BUDGET verdicts. Recommends cuts to non-critical services to stay within budget.',
+    impact:'Prevents budget overruns',sla:'N/A — control agent',
+    skills:['budget_analysis']},
+  reliability_agent:{e:'🛟',c:'#0fd97a',p:'critical',
+    n:'Reliability Guard',r:'SLA Protection',
+    d:'Flags services near SLA breach. Has authority to override budget constraints to protect P0 services. Prevents cascading failures.',
+    impact:'Prevents cascading failures',sla:'N/A — control agent',
+    skills:['sla_assessment']},
+  resource_allocator:{e:'⚖️',c:'#1ec8e6',p:'high',
+    n:'Resource Allocator',r:'Allocation Engine',
+    d:'Computes the initial priority-weighted resource allocation each cycle. Critical services get resources first — greedy by design.',
+    impact:'Core fairness engine',sla:'N/A — control agent',
+    skills:['allocation_proposal']},
+  mediator:{e:'👨‍⚖️',c:'#e040fb',p:'critical',
+    n:'Mediator',r:'Final Decision Authority',
+    d:'Renders the FINAL BINDING allocation every cycle. Reviews proposals, counter-offers, SLA flags, and budget verdict. All decisions are logged with full multi-agent reasoning trace.',
+    impact:'Every allocation outcome',sla:'N/A — control agent',
+    skills:['mediation_decision']},
+  predictor:{e:'🔮',c:'#a07cf5',p:'high',
+    n:'Demand Predictor',r:'Predictive Intelligence',
+    d:'Forecasts service demand 3 cycles ahead using trend analysis. Issues pre-bid premiums so services can secure resources before contention occurs.',
+    impact:'Proactive vs reactive allocation',sla:'N/A — intelligence agent',
+    skills:['load_forecast']},
+  red_team:{e:'🕵️',c:'#f54b5e',p:'high',
+    n:'Red Team',r:'Adversarial Security',
+    d:'Continuously probes for bid manipulation, collusion, SLA fabrication, and budget exhaustion attacks. A built-in penetration tester for the resource economy.',
+    impact:'Tamper-resistant economy',sla:'N/A — security agent',
+    skills:['anomaly_detection']},
+  sustainability:{e:'🌿',c:'#0fb9a0',p:'normal',
+    n:'Sustainability',r:'ESG Intelligence',
+    d:'Tracks Scope 2 carbon emissions per service per cycle. Issues ESG A–F ratings. Recommends shifting deferrable workloads to low-carbon cloud regions.',
+    impact:'Board-level carbon compliance',sla:'N/A — ESG agent',
+    skills:['carbon_optimization']},
+  compliance:{e:'📋',c:'#5b8ef5',p:'critical',
+    n:'Compliance',r:'Regulatory Gatekeeper',
+    d:'Validates every allocation against SOC2 Type II, PCI-DSS Level 1, and GDPR Article 32. Issues immutable attestation IDs. Can block non-compliant allocations.',
+    impact:'Prevents regulatory fines',sla:'Zero critical violations',
+    skills:['compliance_check']},
+  coalition_broker:{e:'🤝',c:'#ff7c45',p:'high',
+    n:'Coalition Broker',r:'Cooperative Optimization',
+    d:'When services are under-allocated, evaluates whether resource-sharing coalitions (using Shapley value analysis) would increase combined satisfaction.',
+    impact:'Win-win resource sharing',sla:'N/A — broker agent',
+    skills:['coalition_formation']},
+};
+
+const EDGE_MAP={
+  REQUEST:['resource_allocator','cost_controller'],
+  PROPOSAL:['fraud_detection','payments_api','analytics','ml_training'],
+  NEGOTIATION:['mediator','resource_allocator'],
+  FINAL_DECISION:['fraud_detection','payments_api','analytics','ml_training'],
+  BUDGET:['resource_allocator','mediator'],
+  SLA_WARNING:['mediator','resource_allocator'],
+  ANOMALY:['mediator','resource_allocator'],
+  COMPLIANCE:['mediator'],
+  CARBON:['resource_allocator'],
+  COALITION:['analytics','ml_training'],
+  MULTICLOUD:['resource_allocator'],
+  TWIN:['mediator'],
+};
+const TC={
+  REQUEST:'#5b8ef5',PROPOSAL:'#8b6ef7',NEGOTIATION:'#f5b024',
+  FINAL_DECISION:'#0fd97a',BUDGET:'#ff7c45',SLA_WARNING:'#f54b5e',
+  ANOMALY:'#f54b5e',COMPLIANCE:'#1ec8e6',CARBON:'#0fb9a0',
+  COALITION:'#ff7c45',MULTICLOUD:'#1ec8e6',TWIN:'#5a6080',
+};
+const PHASES=[
+  {id:'request',   label:'Resource Requests',  types:['REQUEST'],        icon:'📋',c:'#5b8ef5'},
+  {id:'forecast',  label:'Demand Forecast',    types:['TWIN'],           icon:'🔮',c:'#a07cf5'},
+  {id:'budget',    label:'Budget Analysis',    types:['BUDGET'],         icon:'💰',c:'#f5b024'},
+  {id:'sla',       label:'SLA Assessment',     types:['SLA_WARNING'],    icon:'🛟',c:'#f54b5e'},
+  {id:'security',  label:'Security Scan',      types:['ANOMALY'],        icon:'🕵️',c:'#f54b5e'},
+  {id:'coalition', label:'Coalition Check',    types:['COALITION'],      icon:'🤝',c:'#ff7c45'},
+  {id:'proposal',  label:'Initial Allocation', types:['PROPOSAL'],       icon:'⚖️',c:'#8b6ef7'},
+  {id:'negotiate', label:'Negotiation',        types:['NEGOTIATION'],    icon:'🗣',c:'#f5b024'},
+  {id:'compliance',label:'Compliance Check',   types:['COMPLIANCE'],     icon:'📋',c:'#1ec8e6'},
+  {id:'decision',  label:'Binding Decision',   types:['FINAL_DECISION'], icon:'✅',c:'#0fd97a'},
+  {id:'cloud',     label:'Cloud Optimization', types:['MULTICLOUD'],     icon:'☁️',c:'#1ec8e6'},
+  {id:'carbon',    label:'ESG Assessment',     types:['CARBON'],         icon:'🌿',c:'#0fb9a0'},
+];
+
+const SCENARIOS=[
+  {name:'normal_operations',label:'Normal Operations',tag:'Balanced',tagC:'#0fd97a',
+   desc:'All 4 services running at standard demand. Good baseline to understand the full negotiation cycle.',
+   bars:[{l:'Budget',v:100,c:'#5b8ef5'},{l:'CPU',v:100,c:'#8b6ef7'},{l:'GPU',v:100,c:'#1ec8e6'}],
+   watch:'Watch the full REQUEST → PROPOSAL → NEGOTIATION → FINAL DECISION cycle.'},
+  {name:'budget_crunch',label:'Budget Crunch',tag:'Cost Pressure',tagC:'#f5b024',
+   desc:'Budget reduced to 40% of normal. Cost Controller gets aggressive. Non-critical services get cut.',
+   bars:[{l:'Budget',v:40,c:'#f5b024'},{l:'CPU',v:100,c:'#8b6ef7'},{l:'GPU',v:100,c:'#1ec8e6'}],
+   watch:'Watch Cost Controller issue OVER_BUDGET. Analytics & ML Training get slashed first.'},
+  {name:'resource_scarcity',label:'Resource Scarcity',tag:'Infrastructure',tagC:'#f54b5e',
+   desc:'Half the CPU and GPU available. Every service fights hard. Mediator has the toughest job.',
+   bars:[{l:'Budget',v:100,c:'#5b8ef5'},{l:'CPU',v:50,c:'#f54b5e'},{l:'GPU',v:50,c:'#f54b5e'}],
+   watch:'Heavy NEGOTIATION pulses. Multiple COUNTER proposals before FINAL_DECISION.'},
+  {name:'gpu_shortage',label:'GPU Shortage',tag:'Hardware',tagC:'#8b6ef7',
+   desc:'Only 4 GPUs available. Analytics and ML Training compete intensely. Coalition Broker activates.',
+   bars:[{l:'Budget',v:100,c:'#5b8ef5'},{l:'CPU',v:100,c:'#8b6ef7'},{l:'GPU',v:12,c:'#8b6ef7'}],
+   watch:'Watch COALITION pulses — the broker evaluates if Analytics + ML should pool GPU requests.'},
+  {name:'peak_load',label:'Peak Load Event',tag:'Traffic Spike',tagC:'#1ec8e6',
+   desc:'Black Friday mode. All services at maximum demand simultaneously with double the budget.',
+   bars:[{l:'Budget',v:200,c:'#1ec8e6'},{l:'CPU',v:200,c:'#0fb9a0'},{l:'GPU',v:200,c:'#0fb9a0'}],
+   watch:'Watch Predictor issue pre-bid premiums. Most services achieve 100% satisfaction.'},
+];
+
+const INJECTIONS=[
+  {type:'anomaly',icon:'🕵',name:'Force Security Anomaly',
+   desc:'Triggers an adversarial probe from the Red Team agent.',
+   agents:['🕵️ Red Team detects','👨‍⚖️ Mediator reviews alert']},
+  {type:'budget_drop',icon:'💸',name:'Halve the Budget',
+   desc:'Instantly halves remaining budget mid-run. Triggers emergency cost cuts.',
+   agents:['💰 Cost Controller cuts','📊 Analytics & 🧠 ML Training reduced']},
+  {type:'load_spike',icon:'📈',name:'Inject Load Spike',
+   desc:'Simulates a traffic surge. Predictor should flag demand rising next cycle.',
+   agents:['🔮 Predictor forecasts spike','🛡️ Fraud Detection bids up']},
+  {type:'sla_breach',icon:'🚨',name:'Force SLA Breach',
+   desc:'Under-resources Fraud Detection to below SLA threshold artificially.',
+   agents:['🛟 Reliability Guard fires','👨‍⚖️ Mediator overrides budget']},
+];
+
+/* ═══════════════════════════════════════════ */
+/* D3 NETWORK — improved with larger nodes     */
+/* ═══════════════════════════════════════════ */
+function Network({agents,events,onAgent}){
+  const ref=useRef(null);
+  const sim=useRef(null);
+  const nodes=useRef([]);
+  const sels=useRef({});
+  const pulses=useRef([]);
+  const seen=useRef(new Set());
+
+  useEffect(()=>{
+    const el=ref.current; if(!el||!d3) return;
+    const W=el.clientWidth||620,H=el.clientHeight||390;
+    const cx=W/2, cy=H/2;
+    // Scale rings proportionally so graph fills available space
+    const S=Math.min(W,H);
+    const R_CTL=Math.max(60, S*0.14);
+    const R_SVC=Math.max(130, S*0.30);
+    const R_INT=Math.max(200, S*0.46);
+    const svg=d3.select(el).append('svg').attr('width','100%').attr('height','100%')
+      .attr('viewBox',`0 0 ${W} ${H}`);
+    const df=svg.append('defs');
+    const gf=(id,dev)=>{const f=df.append('filter').attr('id',id)
+      .attr('x','-80%').attr('y','-80%').attr('width','260%').attr('height','260%');
+      f.append('feGaussianBlur').attr('stdDeviation',dev).attr('result','b');
+      const m=f.append('feMerge');
+      m.append('feMergeNode').attr('in','b');
+      m.append('feMergeNode').attr('in','SourceGraphic');};
+    gf('gn',2.5);gf('gp',5);gf('gs',9);
+
+    /* Ring guides (static) */
+    const ringG=svg.append('g').attr('class','ringG').attr('pointer-events','none');
+    [[R_CTL,'#2a3466'],[R_SVC,'#2a3466'],[R_INT,'#2a3466']].forEach(([r,c])=>{
+      ringG.append('circle').attr('cx',cx).attr('cy',cy).attr('r',r)
+        .attr('fill','none').attr('stroke',c).attr('stroke-width',1)
+        .attr('stroke-dasharray','3 5').attr('opacity',.35);
+    });
+    /* Ring labels */
+    const lab=(text,r,color)=>{
+      ringG.append('text').attr('x',cx).attr('y',cy-r-6).attr('text-anchor','middle')
+        .attr('font-size',9).attr('font-weight',700).attr('letter-spacing','.12em')
+        .attr('fill',color).attr('opacity',.65).text(text);
+    };
+    lab('CONTROL',R_CTL,'#8b6ef7');
+    lab('SERVICES',R_SVC,'#5b8ef5');
+    lab('INTELLIGENCE',R_INT,'#1ec8e6');
+
+    const lG=svg.append('g').attr('class','lG');
+    const nG=svg.append('g').attr('class','nG');
+    const pG=svg.append('g').attr('class','pG');
+    const s=d3.forceSimulation([])
+      .force('link',d3.forceLink([]).id(d=>d.id).distance(d=>d.dist||120).strength(d=>d.w||0.18))
+      .force('charge',d3.forceManyBody().strength(-180))
+      .force('rx',d3.forceX(d=>d.px??cx).strength(0.22))
+      .force('ry',d3.forceY(d=>d.py??cy).strength(0.22))
+      .force('col',d3.forceCollide().radius(40))
+      .alphaDecay(0.025)
+      .on('tick',()=>{
+        lG.selectAll('line')
+          .attr('x1',d=>d.source.x||cx).attr('y1',d=>d.source.y||cy)
+          .attr('x2',d=>d.target.x||cx).attr('y2',d=>d.target.y||cy);
+        nG.selectAll('g.ng')
+          .attr('transform',d=>`translate(${clamp(d.x||cx,42,W-42)},${clamp(d.y||cy,42,H-42)})`);
+      });
+    sim.current=s;
+    sels.current={svg,lG,nG,pG,W,H,cx,cy,R_CTL,R_SVC,R_INT};
+    return()=>{s.stop();d3.select(el).selectAll('*').remove();};
+  },[]);
+
+  useEffect(()=>{
+    if(!sim.current||!sels.current.nG) return;
+    const{nG,lG,cx,cy,R_CTL,R_SVC,R_INT}=sels.current;
+    const ex=new Map(nodes.current.map(n=>[n.id,n]));
+    const ids=Object.keys(agents);
+    // Ring membership
+    const svc=['fraud_detection','payments_api','analytics','ml_training'];
+    const ctl=['resource_allocator','mediator','cost_controller','reliability_agent'];
+    const nxt=['predictor','red_team','sustainability','compliance','coalition_broker'];
+    // Deterministic ring positions; evenly spaced, starts from top
+    const place=(arr,r)=>arr.map((id,i)=>{
+      const a=(2*Math.PI*i/arr.length)-Math.PI/2;
+      return[id,{px:cx+r*Math.cos(a),py:cy+r*Math.sin(a)}];
+    });
+    const pMap=new Map([...place(svc,R_SVC),...place(ctl,R_CTL),...place(nxt,R_INT)]);
+    const newN=ids.map(id=>{
+      const prev=ex.get(id);const pos=pMap.get(id)||{px:cx,py:cy};
+      const b=prev||{id,x:pos.px,y:pos.py,vx:0,vy:0};
+      return Object.assign(b,{id,px:pos.px,py:pos.py,
+        status:agents[id]?.status||'idle',
+        priority:agents[id]?.priority||'normal',
+        sat:agents[id]?.satisfaction_pct||0});
+    });
+    nodes.current=newN;
+    const lids=new Set(newN.map(n=>n.id));
+    // Curated edge list — every agent connects meaningfully. No orphans.
+    const EDGES=[
+      // All services bid to allocator + mediator (structural)
+      ...svc.flatMap(s=>[
+        {s,t:'resource_allocator',w:0.5,dist:95,style:'solid'},
+        {s,t:'mediator',w:0.3,dist:140,style:'solid'},
+      ]),
+      // Control → mediator (governance)
+      {s:'cost_controller',t:'mediator',w:0.55,dist:70,style:'solid'},
+      {s:'reliability_agent',t:'mediator',w:0.55,dist:70,style:'solid'},
+      {s:'resource_allocator',t:'mediator',w:0.6,dist:55,style:'solid'},
+      // Intelligence agents → their primary channel (no orphans)
+      {s:'predictor',t:'resource_allocator',w:0.4,dist:150,style:'dash'},
+      {s:'red_team',t:'mediator',w:0.35,dist:150,style:'dash'},
+      {s:'compliance',t:'mediator',w:0.4,dist:150,style:'dash'},
+      {s:'sustainability',t:'resource_allocator',w:0.35,dist:160,style:'dash'},
+      // Coalition Broker links services + mediator (fixes orphan)
+      {s:'coalition_broker',t:'analytics',w:0.35,dist:140,style:'dash'},
+      {s:'coalition_broker',t:'ml_training',w:0.35,dist:140,style:'dash'},
+      {s:'coalition_broker',t:'mediator',w:0.3,dist:160,style:'dash'},
+      // Red Team also monitors critical services (faint)
+      {s:'red_team',t:'fraud_detection',w:0.2,dist:180,style:'faint'},
+      {s:'red_team',t:'payments_api',w:0.2,dist:180,style:'faint'},
+    ].filter(e=>lids.has(e.s)&&lids.has(e.t));
+    const lks=EDGES.map(e=>({source:e.s,target:e.t,w:e.w,dist:e.dist,style:e.style}));
+    const ls=lG.selectAll('line').data(lks,d=>`${d.source.id||d.source}-${d.target.id||d.target}`);
+    ls.exit().remove();
+    ls.enter().append('line').merge(ls)
+      .attr('stroke',d=>d.style==='faint'?'#1a2148':'#2a3266')
+      .attr('stroke-width',d=>d.style==='solid'?1.6:d.style==='dash'?1.2:1)
+      .attr('stroke-opacity',d=>d.style==='solid'?.7:d.style==='dash'?.5:.3)
+      .attr('stroke-dasharray',d=>d.style==='dash'?'4 4':d.style==='faint'?'2 6':'0');
+    const RMAP={critical:24,high:21,normal:19,low:17};
+    const ns=nG.selectAll('g.ng').data(newN,d=>d.id);
+    ns.exit().remove();
+    const en=ns.enter().append('g').attr('class','ng').style('cursor','pointer')
+      .on('click',(_,d)=>onAgent&&onAgent(d.id));
+    // Outer glow ring (active state)
+    en.append('circle').attr('class','oring').attr('r',34).attr('fill','none')
+      .attr('stroke-width',1.5).attr('opacity',0).attr('filter','url(#gs)');
+    // Main node
+    en.append('circle').attr('class','mcirc').attr('stroke-width',2).attr('filter','url(#gn)');
+    // Emoji
+    en.append('text').attr('class','eico').attr('text-anchor','middle')
+      .attr('dominant-baseline','central').attr('font-size','18px').attr('pointer-events','none');
+    // Name label
+    en.append('text').attr('class','nlbl').attr('text-anchor','middle')
+      .attr('font-size','10px').attr('font-weight','700').attr('pointer-events','none');
+    // Sat label
+    en.append('text').attr('class','slbl').attr('text-anchor','middle')
+      .attr('font-size','9px').attr('pointer-events','none');
+    // Update all
+    const mg=ns.merge(en);
+    const col=d=>(AG[d.id]&&AG[d.id].c)||'#5b8ef5';
+    const r=d=>(RMAP[d.priority]||19)+(d.sat/100)*4;
+    mg.select('circle.oring').attr('stroke',col).attr('opacity',d=>d.status==='idle'?0:.4);
+    mg.select('circle.mcirc').attr('r',r)
+      .attr('fill',d=>`${col(d)}1e`)
+      .attr('stroke',col).attr('stroke-width',d=>d.status==='sla_breach'?3:2);
+    mg.select('text.eico').text(d=>(AG[d.id]&&AG[d.id].e)||'🤖');
+    mg.select('text.nlbl').attr('dy',d=>r(d)+14).attr('fill',col)
+      .text(d=>{const nm=(AG[d.id]&&AG[d.id].n)||d.id;return nm.split(' ').slice(0,2).join(' ');});
+    mg.select('text.slbl').attr('dy',d=>r(d)+26).attr('fill','#5a6888')
+      .text(d=>d.sat>0?`${d.sat.toFixed(0)}%`:'');
+    sim.current.nodes(newN);
+    sim.current.force('link').links(lks);
+    sim.current.alpha(.22).restart();
+  },[agents]);
+
+  useEffect(()=>{
+    if(!events||!sels.current.pG) return;
+    events.forEach(e=>{
+      const k=`${e.tick}_${e.agent_id}_${e.type}_${(e.content||'').slice(0,14)}`;
+      if(seen.current.has(k)) return;
+      seen.current.add(k);
+      if(seen.current.size>2500) seen.current=new Set([...seen.current].slice(-1200));
+      (EDGE_MAP[e.type]||[]).forEach(t=>{
+        const ids=new Set(nodes.current.map(n=>n.id));
+        if(!ids.has(t)||e.agent_id===t) return;
+        pulses.current.push({src:e.agent_id,tgt:t,
+          start:performance.now()+Math.random()*100,dur:1600,
+          color:TC[e.type]||'#5b8ef5'});
+      });
+    });
+  },[events]);
+
+  useEffect(()=>{
+    let raf;
+    const loop=()=>{
+      raf=requestAnimationFrame(loop);
+      if(!sels.current.pG) return;
+      const{pG}=sels.current;const now=performance.now();
+      pulses.current=pulses.current.filter(p=>now-p.start<p.dur);
+      const data=pulses.current.map(p=>{
+        const s=nodes.current.find(n=>n.id===p.src);
+        const t=nodes.current.find(n=>n.id===p.tgt);
+        if(!s||!t) return null;
+        const prog=clamp((now-p.start)/p.dur,0,1);
+        const x=s.x+(t.x-s.x)*prog,y=s.y+(t.y-s.y)*prog;
+        const op=prog<.15?prog/.15:prog>.8?(1-prog)/.2:1;
+        return{k:`${p.src}-${p.tgt}-${p.start}`,x,y,op,color:p.color,r:4.5};
+      }).filter(Boolean);
+      const sel=pG.selectAll('circle.pu').data(data,d=>d.k);
+      sel.exit().remove();
+      sel.enter().append('circle').attr('class','pu').attr('filter','url(#gp)')
+        .attr('pointer-events','none')
+        .merge(sel).attr('r',d=>d.r).attr('cx',d=>d.x).attr('cy',d=>d.y)
+        .attr('fill',d=>d.color).attr('opacity',d=>d.op);
+      const td=data.map(d=>({...d,k:d.k+'t',op:d.op*.3,r:2.5}));
+      const ts=pG.selectAll('circle.pt').data(td,d=>d.k);
+      ts.exit().remove();
+      ts.enter().append('circle').attr('class','pt').attr('pointer-events','none')
+        .merge(ts).attr('r',d=>d.r).attr('cx',d=>d.x).attr('cy',d=>d.y)
+        .attr('fill',d=>d.color).attr('opacity',d=>d.op);
+    };
+    loop();
+    return()=>cancelAnimationFrame(raf);
+  },[]);
+  return <div ref={ref} style={{width:'100%',height:'100%'}}/>;
+}
+
+/* ═══════════════════════════════════════════ */
+/* CHART.JS                                    */
+/* ═══════════════════════════════════════════ */
+function AChart({kind,history}){
+  const cvs=useRef(null);const ch=useRef(null);
+  useEffect(()=>{
+    if(!cvs.current||!Chart) return;
+    if(ch.current) ch.current.destroy();
+    const labels=history.map(h=>`T${h.tick}`);
+    const ds=kind==='res'?[
+      {label:'CPU%',data:history.map(h=>h.cpu_utilization||0),borderColor:'#5b8ef5',backgroundColor:'rgba(91,142,245,.12)',fill:true,tension:.4,pointRadius:0,borderWidth:2},
+      {label:'GPU%',data:history.map(h=>h.gpu_utilization||0),borderColor:'#8b6ef7',backgroundColor:'rgba(139,110,247,.12)',fill:true,tension:.4,pointRadius:0,borderWidth:2},
+      {label:'Mem%',data:history.map(h=>h.memory_utilization||0),borderColor:'#1ec8e6',backgroundColor:'rgba(30,200,230,.1)',fill:true,tension:.4,pointRadius:0,borderWidth:2},
+    ]:[
+      {label:'Efficiency%',data:history.map(h=>h.efficiency_pct||0),borderColor:'#0fd97a',backgroundColor:'rgba(15,217,122,.1)',fill:true,tension:.4,pointRadius:0,borderWidth:2,yAxisID:'y'},
+      {label:'Cost$/cycle',data:history.map(h=>h.cost_per_tick||0),borderColor:'#f5b024',fill:false,tension:.4,pointRadius:0,borderWidth:1.5,yAxisID:'y2'},
+    ];
+    ch.current=new Chart(cvs.current,{type:'line',data:{labels,datasets:ds},options:{
+      responsive:true,maintainAspectRatio:false,animation:{duration:0},
+      plugins:{legend:{labels:{color:'#8090c0',font:{size:9},boxWidth:10,padding:8}}},
+      scales:{
+        x:{ticks:{color:'#3a4478',font:{size:8}},grid:{color:'#1e2448'}},
+        y:{min:0,max:100,position:'left',ticks:{color:'#3a4478',font:{size:8},callback:v=>v+'%'},grid:{color:'#1e2448'}},
+        ...(kind==='cost'?{y2:{position:'right',ticks:{color:'#f5b024',font:{size:8},callback:v=>'$'+v},grid:{drawOnChartArea:false}}}:{}),
+      },
+    }});
+    return()=>{if(ch.current)ch.current.destroy();};
+  },[history,kind]);
+  return <div className="chart-b"><canvas ref={cvs}/></div>;
+}
+
+/* ═══════════════════════════════════════════ */
+/* NEGOTIATION THREAD                          */
+/* ═══════════════════════════════════════════ */
+function Thread({events,tick}){
+  const [open,setOpen]=useState({});
+  const te=events.filter(e=>e.tick===tick);
+  const phases=PHASES.map(ph=>({...ph,messages:te.filter(e=>ph.types.includes(e.type))}))
+    .filter(p=>p.messages.length>0);
+  if(!te.length) return(
+    <div className="thread-empty">
+      <h3>No data for this cycle yet</h3>
+      <p>Start the engine and run a few cycles.<br/>Then click a cycle tab above to inspect the full negotiation — every request, counter-offer, and binding decision with AI reasoning.</p>
+    </div>
+  );
+  const finalPh=phases.find(p=>p.id==='decision');
+  const eff=finalPh?.messages[0]?.content?.match(/(\d+)%/)?.[1];
+  const disp=finalPh?.messages[0]?.content?.match(/(\d+) dispute/)?.[1];
+  const REASONING={
+    request:'Evaluated SLA requirements and current system load. Bid computed from baseline demand × bid multiplier (adjusted by strategy_update history). Priority tier determines negotiation stance.',
+    forecast:'Analyzed trend velocity over the last 5 cycles using exponential moving average. Pre-bid premium issued if trend is RISING. Seasonal pattern factored in.',
+    budget:'Total request cost vs remaining budget evaluated. OVER_BUDGET triggers cut recommendations. Critical services (P0/P1) are always protected regardless of budget state.',
+    sla:'Checked each service\'s proposed allocation against its SLA contract. Services below minimum threshold (85% for P0) get MUST_PROTECT flag — overrides budget constraints.',
+    security:'Analyzed all current bids for statistical anomalies: variance vs 5-cycle baseline, priority escalation patterns, coalition spoofing signatures. Risk score 0–100.',
+    coalition:'Evaluated using Shapley value analysis — does a resource pool increase combined satisfaction vs individual bidding? Coalition stability checked against exit conditions.',
+    proposal:'Priority-weighted greedy allocation: critical first, then high, normal, low. Budget cut multiplier applied to non-critical services. Proposal open for negotiation.',
+    negotiate:'Received allocation vs requested amount. Satisfaction < 90% triggers COUNTER. Personality (aggressive/conservative) shapes counter-proposal magnitude.',
+    compliance:'Validated all allocations against SOC2 CC9.2, PCI-DSS Req 6.4, GDPR Art.32. Attestation ID generated. Block flag set only for CRITICAL violations.',
+    decision:'Final arbiter reviews all inputs: proposals, counter-offers, SLA flags, budget verdict. Disputes resolved at midpoint. SLA overrides supersede cost constraints. Binding.',
+    cloud:'Evaluated 9 region options across AWS, GCP, Azure. Scoring: cost 55% + carbon 35% + latency 10%. Latency SLA is a hard constraint.',
+    carbon:'CO₂e computed: CPU × 0.15 kWh + GPU × 0.3 kWh per cycle, × regional carbon intensity. ESG A–F rating assigned. Time-shift recommendations for deferrable workloads.',
+  };
+  return(
+    <div className="thread">
+      {phases.map(ph=>(
+        <div key={ph.id} className="phase-block">
+          <div className="phase-hdr" style={{background:`${ph.c}12`,borderLeft:`3px solid ${ph.c}`}}>
+            <span className="phase-icon">{ph.icon}</span>
+            <span className="phase-name" style={{color:ph.c}}>{ph.label}</span>
+            <span className="phase-count">{ph.messages.length} msg</span>
+          </div>
+          <div className="msg-list">
+            {ph.messages.map((m,i)=>{
+              const inf=AG[m.agent_id]||{};
+              const k=`${ph.id}-${i}`;
+              return(
+                <div key={i} className="msg">
+                  <div className="msg-top">
+                    <div className="msg-av" style={{background:`${inf.c||'#5b8ef5'}1e`,border:`1px solid ${inf.c||'#5b8ef5'}38`}}>
+                      {inf.e||'🤖'}
+                    </div>
+                    <div className="msg-who">
+                      <div className="msg-name" style={{color:inf.c||'#5b8ef5'}}>{(inf.n||m.agent_id).toUpperCase()}</div>
+                      <div className="msg-role">{inf.r||'Agent'}</div>
+                    </div>
+                    {inf.p&&<span className={`ag-prio pp-${inf.p}`}>{inf.p}</span>}
+                  </div>
+                  <div className="msg-body">{m.content}</div>
+                  <div className="msg-meta">
+                    <button className="r-toggle" onClick={()=>setOpen(p=>({...p,[k]:!p[k]}))}>
+                      {open[k]?'▲ Hide':'▶ View'} AI Reasoning
+                    </button>
+                  </div>
+                  {open[k]&&(
+                    <div className="r-box">
+                      <strong style={{color:'#5b8ef5',fontSize:'9px',textTransform:'uppercase',letterSpacing:'.07em'}}>
+                        Agent Reasoning Engine · {ph.label}
+                      </strong><br/>
+                      {REASONING[ph.id]||'Evaluated inputs and computed optimal decision based on current system state, historical performance, and configured policies.'}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {finalPh&&(
+        <div className="outcome-card">
+          <div className="outcome-title">✅ Cycle Outcome</div>
+          <div className="outcome-row">
+            <div className="oi"><div className="oi-l">System Efficiency</div>
+              <div className="oi-v" style={{color:eff>=85?'#0fd97a':eff>=65?'#f5b024':'#f54b5e'}}>{eff||'—'}%</div></div>
+            <div className="oi"><div className="oi-l">Disputes Resolved</div>
+              <div className="oi-v" style={{color:'#0fd97a'}}>{disp||0}</div></div>
+            <div className="oi"><div className="oi-l">Agents Processed</div>
+              <div className="oi-v">{new Set(te.map(e=>e.agent_id)).size}</div></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════ */
+/* AGENT MODAL                                 */
+/* ═══════════════════════════════════════════ */
+function AgentModal({id,ag,onClose}){
+  const inf=AG[id]; if(!inf) return null;
+  return(
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="modal-h">
+          <div className="modal-ico">{inf.e}</div>
+          <div>
+            <div className="modal-nm" style={{color:inf.c}}>{inf.n}</div>
+            <div className="modal-rl">{inf.r}</div>
+          </div>
+          <button className="modal-x" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-b">
+          <div className="ms"><h3>Responsibility</h3><p>{inf.d}</p></div>
+          <div className="ms"><h3>Profile</h3>
+            <div className="ms-kv">
+              <div className="mk">Priority tier</div><div className="mv"><span className={`ag-prio pp-${inf.p}`}>{inf.p}</span></div>
+              <div className="mk">SLA contract</div><div className="mv">{inf.sla}</div>
+              <div className="mk">Business impact</div><div className="mv">{inf.impact}</div>
+            </div>
+          </div>
+          <div className="ms"><h3>Agent Skills</h3>
+            <div className="skill-wrap">{inf.skills.map(s=><span key={s} className="skill-tag">{s.replace(/_/g,' ')}</span>)}</div>
+          </div>
+          {ag&&<div className="ms"><h3>Live Metrics</h3>
+            <div className="ms-kv">
+              <div className="mk">Status</div><div className="mv">{ag.status||'idle'}</div>
+              <div className="mk">Satisfaction</div>
+              <div className="mv" style={{color:(ag.satisfaction_pct||0)>=85?'#0fd97a':(ag.satisfaction_pct||0)>=65?'#f5b024':'#f54b5e'}}>
+                {(ag.satisfaction_pct||0).toFixed(1)}%</div>
+              <div className="mk">CPU / GPU / Mem</div>
+              <div className="mv">{ag.allocated?.cpu||0} cores · {ag.allocated?.gpu||0} GPU · {ag.allocated?.memory_gb||0} GB</div>
+              <div className="mk">Cost this cycle</div><div className="mv">${(ag.cost_this_tick||0).toFixed(2)}</div>
+              <div className="mk">SLA breaches</div>
+              <div className="mv" style={{color:(ag.sla_breaches||0)>0?'#f54b5e':'#0fd97a'}}>{ag.sla_breaches||0}</div>
+            </div>
+          </div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════ */
+/* APP                                         */
+/* ═══════════════════════════════════════════ */
+function App(){
+  const [state,   setState]  =useState(null);
+  const [wsOk,    setWsOk]   =useState(false);
+  const [view,    setView]   =useState('overview');
+  const [modal,   setModal]  =useState(null);
+  const [scen,    setScen]   =useState('normal_operations');
+  const [speed,   setSpeed]  =useState(6);
+  const [selTick, setSelTick]=useState(null);
+  const [inj,     setInj]    =useState(false);
+  const [auditT,  setAuditT] =useState(null);
+  const sLog=useRef([]);
+  const wsRef=useRef(null);
+
+  const connect=useCallback(()=>{
+    if(!WS || wsRef.current?.readyState===1) return;
+    try {
+      const ws=new WebSocket(WS);
+      ws.onopen=()=>setWsOk(true);
+      ws.onclose=()=>{setWsOk(false);setTimeout(connect,5000);};
+      ws.onerror=()=>ws.close();
+      ws.onmessage=e=>{
+        try{
+          const d=JSON.parse(e.data); setState(d);
+          (d.recent_events||[]).forEach(ev=>{
+            const k=`${ev.tick}_${ev.agent_id}_${ev.type}_${(ev.content||'').slice(0,18)}`;
+            if(!sLog.current.find(x=>x._k===k)) sLog.current.push({...ev,_k:k});
+          });
+          if(selTick===null&&d.tick>0) setSelTick(d.tick);
+          ws.send('ping');
+        }catch(_){}
+      };
+      wsRef.current=ws;
+    } catch(e) {
+      console.warn("WS failed, falling back to polling", e);
+      setWsOk(false);
+    }
+  },[selTick]);
+
+  useEffect(()=>{connect();return()=>wsRef.current?.close();},[connect]);
+
+  // --- POLLING FALLBACK ---
+  useEffect(()=>{
+    let interval;
+    if(!wsOk) {
+      interval = setInterval(()=>{
+        fetch(`${API}/api/state`).then(r=>r.json()).then(d=>{
+          setState(d);
+          if(selTick===null&&d.tick>0) setSelTick(d.tick);
+        }).catch(()=>{});
+      }, 3000);
+    }
+    return () => clearInterval(interval);
+  }, [wsOk, selTick]);
+
+  useEffect(()=>{
+    fetch(`${API}/api/speed`).then(r=>r.json())
+      .then(d=>{if(d.tick_interval_seconds)setSpeed(d.tick_interval_seconds);}).catch(()=>{});
+  },[]);
+
+  const s=state||{};
+  const agents=s.agents||{};
+  const history=s.history||[];
+  const eff=s.overall_efficiency_pct||0;
+  const bL=s.budget_remaining||0,bT=s.budget_total||1;
+  const bPct=(bL/bT)*100;
+  const effCol=eff>=85?'#0fd97a':eff>=65?'#f5b024':'#f54b5e';
+  const bCol=bPct>40?'#eaeffe':bPct>20?'#f5b024':'#f54b5e';
+  const agList=useMemo(()=>{const o={critical:0,high:1,normal:2,low:3};
+    return Object.values(agents).sort((a,b)=>(o[a.priority]||2)-(o[b.priority]||2));
+  },[agents]);
+
+  const stL=()=>{
+    if(!s.is_running&&s.tick===0) return{t:'Idle — click ▶ Start',c:'st-idle'};
+    if(s.is_running&&s.is_paused) return{t:`Paused · T${s.tick}`,c:'st-pause'};
+    if(s.is_running) return{t:`Running · T${s.tick} / ${s.max_ticks}`,c:'st-run'};
+    return{t:`Complete · ${s.tick} cycles`,c:'st-done'};
+  };
+  const{t:stT,c:stC}=stL();
+
+  const doScen=async n=>{setScen(n);sLog.current=[];setSelTick(null);await post(`/api/scenario/${n}`);};
+  const doInj=async t=>{setInj(true);await post(`/api/inject/${t}`);setTimeout(()=>setInj(false),600);};
+  const doReset=async()=>{sLog.current=[];setSelTick(null);setAuditT(null);await post('/api/simulation/reset');};
+  const doSpeed=v=>{setSpeed(v);fetch(`${API}/api/speed/${v}`,{method:'POST'}).catch(()=>{});};
+
+  const ticks=useMemo(()=>[...new Set(sLog.current.map(e=>e.tick))].sort((a,b)=>a-b),
+    [s.tick,sLog.current.length]);
+
+  /* ── OVERVIEW ── */
+  const Overview=()=>{
+    const groups=[
+      {title:'Service Agents — the competing infrastructure services',ids:['fraud_detection','payments_api','analytics','ml_training']},
+      {title:'Control Agents — the governors that enforce rules and fairness',ids:['cost_controller','reliability_agent','resource_allocator','mediator']},
+      {title:'Intelligence Agents — next-gen AI layer for prediction, security, ESG, and coalitions',ids:['predictor','red_team','sustainability','compliance','coalition_broker']},
+    ];
+    return(
+      <div className="ov">
+        {/* Hero */}
+        <div className="ov-hero">
+          <div className="ov-hero-left">
+            <h1>Autonomous Resource Intelligence Platform</h1>
+            <p>
+              Aegis eliminates the <strong style={{color:'var(--text)'}}>#1 FinOps problem</strong>: competing engineering teams manually negotiating over shared infrastructure through Slack threads and spreadsheets.
+              <br/><br/>
+              Deploy Aegis and your services are represented by <strong style={{color:'var(--text)'}}>13 autonomous AI agents</strong> that negotiate over shared compute resources — CPU, GPU, memory, and budget — in real-time, 24/7. Every decision is auditable, every SLA enforced automatically, every compliance attestation generated without human input.
+            </p>
+            <button className="hero-go" onClick={()=>setView('economy')}>
+              Open the Live Engine →
+            </button>
+          </div>
+          <div className="ov-hero-right">
+            {[
+              {ico:'💸',n:'Up to 40%',l:'Cost reduction vs manual allocation'},
+              {ico:'🛟',n:'Auto-Protected',l:'P0 SLAs — Reliability Guard fires instantly'},
+              {ico:'📋',n:'Continuous',l:'SOC2 · PCI-DSS · GDPR attestation'},
+              {ico:'⚡',n:'Sub-100ms',l:'Allocation decision latency per cycle'},
+            ].map(({ico,n,l})=>(
+              <div key={n} className="hero-stat">
+                <span className="hero-stat-ico">{ico}</span>
+                <div><span className="hero-stat-n">{n}</span><span className="hero-stat-l">{l}</span></div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* How it works */}
+        <div className="how-section">
+          <h2>How Aegis Works — One Cycle</h2>
+          <div className="how-flow">
+            {[
+              {ico:'📋',bg:'rgba(91,142,245,.15)',n:'Services Request',d:'Every 6 seconds, all 4 service agents submit resource bids with SLA justification',c:'#5b8ef5'},
+              {ico:'💰',bg:'rgba(245,176,36,.12)',n:'Budget Check',d:'Cost Controller evaluates total bids vs available budget. Issues WITHIN / TIGHT / OVER',c:'#f5b024'},
+              {ico:'🛟',bg:'rgba(245,75,94,.12)',n:'SLA Guard',d:'Reliability Guard flags any P0 service at risk — overrides cuts if needed',c:'#f54b5e'},
+              {ico:'⚖️',bg:'rgba(139,110,247,.12)',n:'Initial Allocation',d:'Resource Allocator proposes priority-weighted allocation: critical first',c:'#8b6ef7'},
+              {ico:'🗣',bg:'rgba(245,176,36,.1)',n:'Negotiation',d:'Under-allocated agents send counter-proposals directly to the Mediator',c:'#f5b024'},
+              {ico:'✅',bg:'rgba(15,217,122,.1)',n:'Binding Decision',d:'Mediator renders the final, immutable allocation with full AI reasoning log',c:'#0fd97a'},
+              {ico:'📋',bg:'rgba(30,200,230,.1)',n:'Audit & ESG',d:'Compliance attestation issued. Carbon footprint measured. Red Team security scan.',c:'#1ec8e6'},
+            ].map((step,i)=>(
+              <div key={i} className="how-step">
+                <div className="how-num" style={{background:step.bg}}>{step.ico}</div>
+                <div className="how-step-title" style={{color:step.c}}>{step.n}</div>
+                <div className="how-step-desc">{step.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Who it's for — user personas */}
+        <div className="personas-section">
+          <h2>Who Aegis Is For</h2>
+          <p className="subh">Aegis plugs into the same day-to-day pain every infrastructure-facing role runs into. Here's how each team uses the platform.</p>
+          <div className="personas-grid">
+            {[
+              {ico:'💸',name:'FinOps Engineer',role:'Cloud Cost & Budget',
+               use:'Stops manual Slack negotiations between teams fighting over the same quota. Sees per-service cost and budget adherence in real time.',
+               wins:['40% cost cut vs. manual','Budget verdicts every cycle','Per-team showback ready']},
+              {ico:'🛟',name:'SRE / Reliability',role:'SLA Enforcement',
+               use:'Trusts Reliability Guard to auto-protect P0 services. Pulls the exact cycle + agent message when investigating an SLA breach.',
+               wins:['P0 auto-protected','Zero-latency SLA overrides','Root cause in the audit trail']},
+              {ico:'⚙️',name:'Platform / DevOps',role:'Shared Infrastructure',
+               use:'Runs the shared cluster without refereeing team conflicts. Aegis arbitrates bids, computes allocations, and ships binding decisions.',
+               wins:['No more ticket queues','Self-service quota','Sub-100ms decisions']},
+              {ico:'🕵️',name:'Security Engineer',role:'Adversarial Defense',
+               use:'Gets alerts when Red Team detects bid manipulation, collusion, SLA fabrication, or budget-exhaustion probes. Built-in pentester.',
+               wins:['Continuous anomaly scan','Tamper-resistant economy','Incident replay per cycle']},
+              {ico:'📋',name:'Compliance / Risk',role:'Regulatory Attestation',
+               use:'Pulls continuous SOC2, PCI-DSS, and GDPR attestations — one per cycle, signed, immutable. Auditors get a cycle-by-cycle trail on demand.',
+               wins:['Continuous attestation','Immutable audit IDs','Block on CRITICAL finding']},
+              {ico:'🧠',name:'ML / Data Platform',role:'GPU Scheduling',
+               use:'Stops GPU starvation between ML training and analytics. Coalition Broker pools shared GPU requests via Shapley-value fairness.',
+               wins:['Fair GPU share','Coalition pooling','Deferrable workload aware']},
+              {ico:'📈',name:'Engineering Manager',role:'Leadership View',
+               use:'Sees overall efficiency, cost savings, and service satisfaction at a glance. Explains infra decisions to execs with real numbers.',
+               wins:['Efficiency KPI','Cost-per-service','Decision-grade narrative']},
+              {ico:'🌿',name:'Sustainability Officer',role:'ESG & Carbon',
+               use:'Reads Scope-2 carbon per service per cycle, ESG A–F ratings, and time-shift recommendations for deferrable workloads.',
+               wins:['Scope-2 per cycle','ESG rating A–F','Carbon-aware region picks']},
+            ].map(p=>(
+              <div key={p.name} className="persona-card">
+                <div className="persona-ico">{p.ico}</div>
+                <div className="persona-name">{p.name}</div>
+                <div className="persona-role">{p.role}</div>
+                <div className="persona-use">{p.use}</div>
+                <div className="persona-wins">
+                  {p.wins.map(w=><div key={w} className="persona-win">{w}</div>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* All Agents */}
+        <div className="agents-section">
+          <h2>Meet the 13 Agents</h2>
+          <p>Each agent runs on Aegis's deep multi-agent reasoning engine — structured skill inputs, validated JSON outputs, and game-theoretic negotiation logic (priority-weighted allocation, Shapley coalitions, anomaly scoring, SLA overrides). No free-form chat, no black-box LLM calls — every decision is deterministic, auditable, and explainable. Click any agent to inspect its live state, skills, and configuration.</p>
+          {groups.map(({title,ids})=>(
+            <div key={title} className="agents-group">
+              <div className="agents-group-title">{title}</div>
+              <div className="agents-grid">
+                {ids.map(id=>{
+                  const inf=AG[id];if(!inf) return null;
+                  const ag=agents[id];
+                  const sat=ag?.satisfaction_pct||0;
+                  return(
+                    <div key={id} className="ag-card" onClick={()=>{setModal(id);if(view==='overview'){};}}>
+                      <div className="ag-card-top">
+                        <div className="ag-emoji">{inf.e}</div>
+                        <span className={`ag-prio pp-${inf.p}`}>{inf.p}</span>
+                      </div>
+                      <div className="ag-name" style={{color:inf.c}}>{inf.n}</div>
+                      <div className="ag-role">{inf.r}</div>
+                      <div className="ag-desc">{inf.d}</div>
+                      {ag&&sat>0&&(
+                        <div style={{marginTop:8,display:'flex',alignItems:'center',gap:6,fontSize:10,color:sat>=85?'#0fd97a':sat>=65?'#f5b024':'#f54b5e'}}>
+                          <div style={{flex:1,height:3,borderRadius:2,background:'var(--border)',overflow:'hidden'}}>
+                            <div style={{width:`${sat}%`,height:'100%',background:'currentColor',borderRadius:2}}/>
+                          </div>
+                          {sat.toFixed(0)}%
+                        </div>
+                      )}
+                      <div className="ag-skills">{inf.skills.map(s=><span key={s} className="ag-skill">{s.replace(/_/g,' ')}</span>)}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          <div style={{textAlign:'center',marginTop:24}}>
+            <button className="hero-go" onClick={()=>setView('economy')}>
+              Launch Live Economy — Watch them negotiate →
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  /* ── ECONOMY ── */
+  const Economy=()=>(
+    <div className="economy">
+      {/* Network + charts column */}
+      <div className="net-col">
+        <div className="net-card">
+          <div className="net-header">
+            <div className="net-header-left">
+              <div className="nt">Live Resource Negotiation Network
+                {s.is_running&&<span style={{fontSize:10,color:'var(--green)',marginLeft:10}}>● Active</span>}
+              </div>
+              <div className="ns">Electric pulses = messages between agents · Click any node to inspect</div>
+            </div>
+            <div className="net-header-right">{agList.length} agents · {sLog.current.length} messages logged</div>
+          </div>
+          {s.is_running&&(
+            <div className="net-hint">
+              <span className="net-hint-icon">🖱️</span>
+              <span className="net-hint-text">
+                <b>Click any agent node</b> below to inspect its role, live bids, SLA state, recent decisions, and full reasoning trace — everything that agent is doing, in depth.
+              </span>
+            </div>
+          )}
+          <div className="net-body">
+            <Network agents={agents} events={sLog.current.slice(-60)} onAgent={setModal}/>
+          </div>
+          <div className="pulse-legend">
+            {[['REQUEST','#5b8ef5'],['PROPOSAL','#8b6ef7'],['NEGOTIATION','#f5b024'],
+              ['FINAL_DECISION','#0fd97a'],['ANOMALY','#f54b5e'],['COALITION','#ff7c45']].map(([k,c])=>(
+              <div key={k} className="pl">
+                <div className="pldot" style={{background:c,boxShadow:`0 0 5px ${c}`}}/>
+                {k.replace(/_/g,' ')}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="charts-row">
+          <div className="chart-card"><div className="chart-h">Resource Utilization</div><AChart kind="res" history={history}/></div>
+          <div className="chart-card"><div className="chart-h">Cost vs Efficiency</div><AChart kind="cost" history={history}/></div>
+        </div>
+      </div>
+
+      {/* Workspace */}
+      <div className="workspace">
+        <div className="ws-hdr">
+          <div className="ws-title">Negotiation Workspace</div>
+          <div className="ws-sub">Full agent conversation per allocation cycle — every request, counter-offer, binding decision, and AI reasoning. Nothing disappears after the engine stops.</div>
+        </div>
+
+        {/* Controls wrapper — scenarios + injections (fixed, no scroll) */}
+        <div className="ws-controls">
+        {/* Scenario cards */}
+        <div className="scen-cards">
+          <div className="scen-label">Scenarios — select to load and reset engine</div>
+          {SCENARIOS.map(sc=>(
+            <div key={sc.name} className={`scen-card${scen===sc.name?' active':''}`}
+                 onClick={()=>doScen(sc.name)}>
+              <div className="scen-row">
+                <span className="scen-name">{sc.label}</span>
+                <span className="scen-tag" style={{background:`${sc.tagC}18`,color:sc.tagC}}>{sc.tag}</span>
+              </div>
+              <div className="scen-desc">{sc.desc}</div>
+              <div className="scen-bars">
+                {sc.bars.map(b=>(
+                  <div key={b.l} className="sbar-row">
+                    <span className="sbar-l">{b.l}</span>
+                    <div className="sbar-track"><div className="sbar-fill" style={{width:`${Math.min(b.v,100)}%`,background:b.c}}/></div>
+                    <span className="sbar-pct" style={{color:b.c}}>{b.v}%</span>
+                  </div>
+                ))}
+              </div>
+              {scen===sc.name&&(
+                <div style={{fontSize:10,color:sc.tagC,marginTop:6,fontStyle:'italic'}}>
+                  👀 {sc.watch}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Inject */}
+        <div className="inject-section">
+          <div className="scen-label" style={{marginBottom:8}}>Test Injections — fire mid-run to see live reactions</div>
+          <div className="inject-grid">
+            {INJECTIONS.map(inj_item=>(
+              <div key={inj_item.type}
+                   className={`inj-card${(!s.is_running||inj)?' disabled':''}`}
+                   onClick={()=>s.is_running&&!inj&&doInj(inj_item.type)}>
+                <div className="inj-icon">{inj_item.icon}</div>
+                <div className="inj-name">{inj_item.name}</div>
+                <div className="inj-desc">{inj_item.desc}</div>
+                <div className="inj-agents">
+                  {inj_item.agents.map((a,i)=>(
+                    <span key={i} className="inj-agent-tag">{a}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        </div>{/* /ws-controls */}
+
+        {/* Tick tabs */}
+        <div className="tick-tabs">
+          {ticks.length===0
+            ? <span style={{fontSize:10,color:'var(--dim)',padding:'4px 6px'}}>No cycles yet — start the engine above</span>
+            : ticks.slice(-12).map(t=>(
+                <button key={t} className={`ttab${selTick===t?' active':''}`}
+                        onClick={()=>setSelTick(t)}>Cycle {t}</button>
+              ))
+          }
+        </div>
+
+        <Thread events={sLog.current} tick={selTick}/>
+      </div>
+    </div>
+  );
+
+  /* ── AUDIT ── */
+  const Audit=()=>{
+    const tks=[...new Set(sLog.current.map(e=>e.tick))].sort((a,b)=>a-b);
+    const at=auditT||tks[tks.length-1];
+    return(
+      <div className="audit">
+        <div className="audit-list">
+          <div className="sec-h">Allocation Cycles</div>
+          {tks.length===0&&<div style={{padding:14,color:'var(--dim)',fontSize:11}}>No cycles yet. Start the engine.</div>}
+          {tks.map(t=>{
+            const te=sLog.current.filter(e=>e.tick===t);
+            const fd=te.find(e=>e.type==='FINAL_DECISION');
+            const eff=fd?.content?.match(/(\d+)%/)?.[1];
+            const breach=te.some(e=>e.type==='SLA_WARNING');
+            const anom=te.some(e=>e.type==='ANOMALY');
+            return(
+              <div key={t} className={`a-row${at===t?' sel':''}`} onClick={()=>setAuditT(t)}>
+                <div className="a-head">
+                  <span className="a-tick">Cycle {t}</span>
+                  {eff&&<span className="a-eff" style={{color:eff>=85?'#0fd97a':eff>=65?'#f5b024':'#f54b5e'}}>{eff}%</span>}
+                  {breach&&<span style={{marginLeft:6,fontSize:9,color:'#f54b5e',fontWeight:700}}>SLA</span>}
+                  {anom&&<span style={{marginLeft:4,fontSize:9,color:'#f5b024'}}>⚠</span>}
+                </div>
+                <div className="a-sub">{te.length} messages · {new Set(te.map(e=>e.agent_id)).size} agents</div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="audit-detail">
+          {at?<>
+            <div style={{fontSize:17,fontWeight:800,color:'var(--text)',marginBottom:20}}>
+              Cycle {at} — Full Negotiation Record
+            </div>
+            <Thread events={sLog.current} tick={at}/>
+          </>:
+            <div style={{color:'var(--dim)',fontSize:13,lineHeight:1.9}}>
+              <h3 style={{color:'var(--sub)',marginBottom:10,fontSize:15}}>Audit Trail</h3>
+              Every allocation cycle is logged here with the complete negotiation record — every agent message, every counter-proposal, every binding decision, and the full AI reasoning behind it.<br/><br/>
+              <strong style={{color:'var(--text)'}}>Use this to answer:</strong><br/>
+              • Why did my analytics job fail last night?<br/>
+              • Was PCI-DSS compliant during the outage window?<br/>
+              • Which agent caused the SLA breach at 2am?<br/>
+              • Did the Mediator apply the budget override correctly?
+            </div>
+          }
+        </div>
+      </div>
+    );
+  };
+
+  /* ── PLAYBOOK / FAQ ── */
+  const Playbook=()=>{
+    const getStarted=[
+      {n:'1',t:'Pick a Scenario',d:'Open Live Economy and choose a scenario — Normal Operations, Budget Crunch, GPU Shortage, Resource Scarcity, or Peak Load. This resets the engine and seeds the environment.'},
+      {n:'2',t:'Start the Engine',d:'Click ▶ Start on the topbar. Every 6 seconds the 13 agents run a full allocation cycle — request, forecast, budget, SLA, security, proposal, negotiate, decision.'},
+      {n:'3',t:'Inject Mid-Run',d:'Fire a Test Injection (Security Anomaly, Halve Budget, Load Spike, Force SLA Breach) and watch the agents react live in the network graph.'},
+      {n:'4',t:'Audit a Cycle',d:'Open Audit Trail, click any cycle — see every message, every counter-offer, every binding decision, and the full reasoning trace from every agent.'},
+    ];
+    const faqs=[
+      {cat:'CONCEPTS',q:'What does Aegis actually do?',
+       a:<>Aegis replaces the manual, Slack-driven resource negotiation that happens between engineering teams today. Every service becomes an <strong>autonomous agent</strong> that bids for CPU/GPU/memory/budget each cycle. Control agents (Cost Controller, Reliability Guard, Resource Allocator, Mediator) enforce policy. Intelligence agents (Predictor, Red Team, Sustainability, Compliance, Coalition Broker) add forecasting, security, ESG, and cooperative optimization on top.</>},
+      {cat:'CONCEPTS',q:'Is this just an LLM wrapper?',
+       a:<>No. The negotiations are driven by a deep multi-agent reasoning engine — <strong>priority-weighted greedy allocation</strong>, <strong>Shapley-value coalition analysis</strong>, <strong>statistical anomaly detection</strong> (variance vs. 5-cycle baseline), and <strong>SLA-override game theory</strong>. Every input is structured, every output is validated JSON, and every decision is reproducible from the audit trail. There is <strong>no free-form chat</strong> anywhere in the decision path.</>},
+      {cat:'CONCEPTS',q:'Why 13 agents? What do they each do?',
+       a:<>4 <strong>Service Agents</strong> (your apps — Fraud Detection, Payments API, Analytics, ML Training) bid for resources. 4 <strong>Control Agents</strong> (Cost Controller, Reliability Guard, Resource Allocator, Mediator) enforce budget, SLA, fairness, and render the binding decision. 5 <strong>Intelligence Agents</strong> (Predictor, Red Team, Sustainability, Compliance, Coalition Broker) add forecasting, security, carbon awareness, regulatory attestation, and coalition pooling. See the Overview for the full list.</>},
+      {cat:'USAGE',q:'How do I read the Live Economy network graph?',
+       a:<>Nodes are agents. Colors match the priority tier (critical / high / normal / low). <strong>Electric pulses</strong> traveling along edges are live messages — blue = request, purple = proposal, amber = negotiation, green = final decision, red = anomaly, orange = coalition. Click any node to inspect that agent's live state, skills, and SLA contract.</>},
+      {cat:'USAGE',q:"What's the difference between a Scenario and an Injection?",
+       a:<>A <strong>Scenario</strong> resets the engine with a different starting configuration (e.g., 40% budget, 50% GPU, 2x demand). An <strong>Injection</strong> fires mid-run and perturbs the live economy — forcing an SLA breach, halving the budget, or triggering a security anomaly — so you can watch agents react in real time.</>},
+      {cat:'USAGE',q:'How do I investigate an SLA breach?',
+       a:<>Open <strong>Audit Trail</strong>. Cycles with breaches show a red <code>SLA</code> badge in the list. Click that cycle — you'll see the full negotiation thread, including the Reliability Guard's protect flag, the Mediator's final decision, and every agent's reasoning. Use the "View Reasoning" toggle on any message to read the engine's decision logic for that step.</>},
+      {cat:'USAGE',q:'Why did Analytics / ML Training get cut?',
+       a:<>Those are <strong>normal</strong> and <strong>low</strong> priority. In Budget Crunch or Resource Scarcity scenarios, the Cost Controller issues an OVER_BUDGET verdict and the Resource Allocator's priority-weighted greedy allocation cuts non-critical services first. Analytics can defer 3 cycles, ML Training can defer 5 — so these cuts are safe, budgeted decisions.</>},
+      {cat:'OUTPUTS',q:'How is each decision "auditable"?',
+       a:<>Every cycle emits a full event log: REQUEST, PROPOSAL, NEGOTIATION, BUDGET, SLA_WARNING, ANOMALY, COALITION, COMPLIANCE, FINAL_DECISION, CARBON. Each event is keyed by <code>{"{tick, agent_id, type, content}"}</code>. The Audit Trail page replays the whole thread — including the Mediator's binding decision with the exact numbers that justified it.</>},
+      {cat:'OUTPUTS',q:'What compliance frameworks are supported?',
+       a:<>Out of the box: <strong>SOC2 Type II (CC9.2)</strong>, <strong>PCI-DSS Level 1 (Req 6.4)</strong>, and <strong>GDPR Article 32</strong>. Every cycle the Compliance agent validates the proposed allocation and issues an immutable attestation ID. CRITICAL violations block the allocation; WARN level is logged but permitted.</>},
+      {cat:'OUTPUTS',q:'How does Sustainability scoring work?',
+       a:<>CO₂e per cycle is computed as CPU × 0.15 kWh + GPU × 0.3 kWh, multiplied by the region's carbon intensity. Each service gets an ESG A–F rating. For deferrable workloads (Analytics, ML Training) the Sustainability agent recommends shifting to a low-carbon region or a low-carbon time-of-day window.</>},
+      {cat:'OPERATIONS',q:'The engine is idle — how do I start it?',
+       a:<>Top bar → click <strong>▶ Start</strong>. The status pill will switch from <em>Idle</em> to <em>Running</em>. Adjust the tick interval (cycle speed) with the slider. You can ⏸ Pause, ⏹ Stop, and 🗑 Reset at any time without losing the audit trail for prior cycles.</>},
+      {cat:'OPERATIONS',q:'How do I reset everything?',
+       a:<>Click the red <strong>Reset</strong> button on the topbar, or pick a different Scenario (which implicitly resets). This clears agent state, message log, and cycle counter — but the backend retains the persistent history if configured.</>},
+      {cat:'OPERATIONS',q:'The text on the right panel looks cut off — how do I see everything?',
+       a:<>The Scenarios + Injections region is now scrollable. Hover inside it and scroll — the thread and agents strip below stay in place.</>},
+    ];
+    const glossary=[
+      {t:'P0 / P1 / Priority Tier',d:'Criticality class. P0 = never cut (fraud, mediator). Low = deferrable (ML training).'},
+      {t:'Bid',d:"A service agent's resource request for the current cycle, including SLA justification."},
+      {t:'Counter-Proposal',d:'Negotiation move — triggered when a service is < 90% satisfied with its allocation.'},
+      {t:'Mediator',d:'Final arbitrator. Renders the BINDING allocation every cycle after reviewing all inputs.'},
+      {t:'Coalition',d:'Cooperative bid — two+ agents pool requests when Shapley analysis shows improved joint satisfaction.'},
+      {t:'SLA Override',d:"Reliability Guard flag that lets a P0 service exceed budget to avoid breach."},
+      {t:'Attestation ID',d:'Immutable, per-cycle compliance signature (SOC2 / PCI-DSS / GDPR).'},
+      {t:'ESG Rating',d:'A–F score computed from per-cycle carbon footprint and region carbon intensity.'},
+      {t:'Tick / Cycle',d:'One full allocation round (default 6 seconds). Every agent runs once per tick.'},
+    ];
+    const cats=[...new Set(faqs.map(f=>f.cat))];
+    return(
+      <div className="playbook">
+        <div className="pb-hero">
+          <h1>Aegis Playbook & FAQ</h1>
+          <p>Everything you need to run Aegis confidently — a quick-start, common questions grouped by topic, and a glossary of the terms you'll see across the UI. Built for operators, auditors, and execs, not just platform engineers.</p>
+        </div>
+
+        <div className="pb-section">
+          <h2>Quick Start — 4 steps to your first cycle</h2>
+          <div className="pb-sub">Takes about a minute. Uses the built-in simulation — no external infra needed.</div>
+          <div className="pb-steps">
+            {getStarted.map(s=>(
+              <div key={s.n} className="pb-step">
+                <div className="pb-step-num">Step {s.n}</div>
+                <div className="pb-step-title">{s.t}</div>
+                <div className="pb-step-desc">{s.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {cats.map(c=>(
+          <div key={c} className="pb-section">
+            <h2>{c[0]+c.slice(1).toLowerCase()} — FAQ</h2>
+            {faqs.filter(f=>f.cat===c).map((f,i)=>(
+              <div key={i} className="pb-card">
+                <div className="pb-q">
+                  <span className="pb-q-badge">Q</span>
+                  {f.q}
+                </div>
+                <div className="pb-a">{f.a}</div>
+              </div>
+            ))}
+          </div>
+        ))}
+
+        <div className="pb-section">
+          <h2>Glossary</h2>
+          <div className="pb-sub">Every term that shows up across the dashboard — one line each.</div>
+          <div className="pb-glossary">
+            {glossary.map(g=>(
+              <div key={g.t} className="pb-term">
+                <div className="pb-term-t">{g.t}</div>
+                <div className="pb-term-d">{g.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const NAV=[
+    {id:'overview',icon:'◎',label:'Overview'},
+    {id:'economy', icon:'⚡',label:'Live Economy'},
+    {id:'audit',   icon:'🗂',label:'Audit Trail'},
+    {id:'playbook',icon:'📖',label:'Playbook & FAQ'},
+  ];
+
+  return(
+    <div className="app">
+      {/* Sidebar */}
+      <div className="sidebar">
+        <div className="sb-brand">
+          <div className="sb-logo">⚡</div>
+          <div>
+            <div className="sb-brand-name">AEGIS</div>
+            <div className="sb-brand-tag">Resource Intelligence</div>
+          </div>
+        </div>
+        <div className="sb-nav">
+          <div className="sb-section">Navigation</div>
+          {NAV.map(n=>(
+            <div key={n.id} className={`nav-item${view===n.id?' active':''}`}
+                 onClick={()=>setView(n.id)}>
+              <div className="nav-icon">{n.icon}</div>
+              {n.label}
+            </div>
+          ))}
+        </div>
+        <div className="sb-footer">
+          <div className="ws-row">
+            <div className={`ws-pip ${wsOk?'ws-on':'ws-off'}`}/>
+            {wsOk?'Engine connected':'Reconnecting…'}
+          </div>
+        </div>
+      </div>
+
+      {/* Main */}
+      <div className="main">
+        {/* Topbar */}
+        <div className="topbar">
+          <div>
+            <div className="tb-title">Aegis Platform</div>
+            <div className="tb-sub">Autonomous Resource Intelligence</div>
+          </div>
+          <div className="tb-div"/>
+          <div className="kpi-row">
+            {[
+              {l:'Efficiency',v:`${eff.toFixed(0)}%`,c:effCol},
+              {l:'Budget',v:`$${bL.toFixed(0)}`,c:bCol},
+              {l:'SLA Breaches',v:s.total_sla_breaches||0,c:(s.total_sla_breaches||0)>0?'#f54b5e':'#0fd97a'},
+              {l:'Disputes',v:s.total_disputes_resolved||0,c:'#eaeffe'},
+            ].map(({l,v,c})=>(
+              <div key={l} className="kpi">
+                <span className="kpi-l">{l}</span>
+                <span className="kpi-v" style={{color:c}}>{v}</span>
+              </div>
+            ))}
+          </div>
+          <div className="tb-gap"/>
+          <div className="speed-row">
+            <label>Cycle</label>
+            <input type="range" min="2" max="15" step="1" value={speed}
+                   onChange={e=>doSpeed(Number(e.target.value))}/>
+            <span className="speed-v">{speed}s</span>
+          </div>
+          <div className={`status-pill ${stC}`}>{stT}</div>
+          <div className="ctrl-row">
+            <button className="cbtn cb-go" disabled={s.is_running&&!s.is_paused}
+                    onClick={()=>post('/api/simulation/start')}>▶ Start</button>
+            <button className="cbtn cb-p" disabled={!s.is_running}
+                    onClick={()=>post('/api/simulation/pause')}>
+              {s.is_paused?'▶ Resume':'⏸ Pause'}
+            </button>
+            <button className="cbtn cb-s" disabled={!s.is_running}
+                    onClick={()=>post('/api/simulation/stop')}>⏹ Stop</button>
+            <button className="cbtn cb-r" onClick={doReset}>↺ Reset</button>
+          </div>
+        </div>
+
+        {/* View */}
+        <div className="view">
+          {view==='overview'&&<Overview/>}
+          {view==='economy' &&<Economy/>}
+          {view==='audit'   &&<Audit/>}
+          {view==='playbook'&&<Playbook/>}
+        </div>
+      </div>
+
+      {modal&&<AgentModal id={modal} ag={agents[modal]} onClose={()=>setModal(null)}/>}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

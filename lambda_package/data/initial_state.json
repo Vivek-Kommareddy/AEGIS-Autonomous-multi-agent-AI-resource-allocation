@@ -1,0 +1,65 @@
+{
+  "description": "Default initial simulation state — loaded at startup",
+  "resource_pool": {
+    "total_cpu": 128,
+    "total_gpu": 32,
+    "total_memory_gb": 1024,
+    "total_network_mbps": 10000
+  },
+  "economy": {
+    "budget_per_tick": 500.0,
+    "max_ticks": 30,
+    "pricing": {
+      "cpu_per_core": 2.5,
+      "gpu_per_unit": 15.0,
+      "memory_per_gb": 0.5,
+      "sla_violation_penalty": 50.0
+    }
+  },
+  "agents": [
+    {
+      "agent_id": "fraud_detection",
+      "priority": "critical",
+      "personality": "balanced",
+      "initial_bid_multiplier": 1.0,
+      "baseline_request": {
+        "cpu": 12, "gpu": 4, "memory_gb": 64, "network_mbps": 500
+      }
+    },
+    {
+      "agent_id": "payments_api",
+      "priority": "high",
+      "personality": "aggressive",
+      "initial_bid_multiplier": 1.1,
+      "baseline_request": {
+        "cpu": 8, "gpu": 0, "memory_gb": 32, "network_mbps": 1000
+      }
+    },
+    {
+      "agent_id": "analytics",
+      "priority": "normal",
+      "personality": "conservative",
+      "initial_bid_multiplier": 0.9,
+      "baseline_request": {
+        "cpu": 32, "gpu": 8, "memory_gb": 256, "network_mbps": 200
+      }
+    },
+    {
+      "agent_id": "ml_training",
+      "priority": "low",
+      "personality": "conservative",
+      "initial_bid_multiplier": 0.85,
+      "baseline_request": {
+        "cpu": 16, "gpu": 16, "memory_gb": 512, "network_mbps": 100
+      }
+    }
+  ],
+  "expected_tick_flow": [
+    {"tick": 0, "phase": "INITIALIZATION", "description": "All agents request baseline resources"},
+    {"tick": 1, "phase": "FIRST_ALLOCATION", "description": "Allocator proposes, agents accept/counter"},
+    {"tick": 3, "phase": "STRATEGY_ADAPTATION", "description": "Agents begin adjusting bids based on history"},
+    {"tick": 10, "phase": "EQUILIBRIUM", "description": "Bids stabilize, efficiency peaks"},
+    {"tick": 20, "phase": "BUDGET_PRESSURE", "description": "Budget constraint tightens, cuts applied"},
+    {"tick": 29, "phase": "FINAL", "description": "Last tick, final efficiency computed"}
+  ]
+}

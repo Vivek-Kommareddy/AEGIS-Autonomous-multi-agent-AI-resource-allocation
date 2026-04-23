@@ -1,0 +1,157 @@
+{
+  "scenarios": [
+    {
+      "name": "normal_operations",
+      "label": "Normal Operations",
+      "description": "All services running within budget. Standard resource contention.",
+      "config_overrides": {
+        "MAX_TICKS": "20",
+        "BUDGET_PER_TICK": "500",
+        "TOTAL_CPU": "128",
+        "TOTAL_GPU": "32",
+        "SIMULATION_SPEED": "1.5"
+      },
+      "expected_outcomes": {
+        "avg_efficiency_pct": 82,
+        "sla_breaches": 0,
+        "budget_exhaustion": false
+      }
+    },
+    {
+      "name": "budget_crunch",
+      "label": "Budget Crunch",
+      "description": "Budget is 40% of normal. Cost Controller must aggressively cut non-critical services.",
+      "config_overrides": {
+        "MAX_TICKS": "15",
+        "BUDGET_PER_TICK": "200",
+        "TOTAL_CPU": "128",
+        "TOTAL_GPU": "32",
+        "SIMULATION_SPEED": "1.0"
+      },
+      "expected_outcomes": {
+        "avg_efficiency_pct": 65,
+        "sla_breaches": 2,
+        "budget_exhaustion": true
+      }
+    },
+    {
+      "name": "resource_scarcity",
+      "label": "Resource Scarcity",
+      "description": "Only 64 CPU and 8 GPU available. Agents compete intensely. Negotiations are fierce.",
+      "config_overrides": {
+        "MAX_TICKS": "20",
+        "BUDGET_PER_TICK": "500",
+        "TOTAL_CPU": "64",
+        "TOTAL_GPU": "8",
+        "SIMULATION_SPEED": "1.0"
+      },
+      "expected_outcomes": {
+        "avg_efficiency_pct": 70,
+        "sla_breaches": 3,
+        "budget_exhaustion": false
+      }
+    },
+    {
+      "name": "gpu_shortage",
+      "label": "GPU Shortage",
+      "description": "Analytics and ML Training fight over only 4 GPUs. Mediator must decide.",
+      "config_overrides": {
+        "MAX_TICKS": "25",
+        "BUDGET_PER_TICK": "600",
+        "TOTAL_CPU": "128",
+        "TOTAL_GPU": "4",
+        "SIMULATION_SPEED": "1.2"
+      },
+      "expected_outcomes": {
+        "avg_efficiency_pct": 75,
+        "sla_breaches": 1,
+        "budget_exhaustion": false
+      }
+    },
+    {
+      "name": "peak_load",
+      "label": "Peak Load Event",
+      "description": "All services at maximum demand simultaneously. Black Friday simulation.",
+      "config_overrides": {
+        "MAX_TICKS": "10",
+        "BUDGET_PER_TICK": "1000",
+        "TOTAL_CPU": "256",
+        "TOTAL_GPU": "64",
+        "SIMULATION_SPEED": "0.8"
+      },
+      "expected_outcomes": {
+        "avg_efficiency_pct": 90,
+        "sla_breaches": 0,
+        "budget_exhaustion": false
+      }
+    }
+  ],
+  "sample_agent_data": {
+    "fraud_detection": {
+      "description": "Real-time fraud detection engine",
+      "sla": "P99 latency ≤ 100ms",
+      "typical_cpu": 12,
+      "typical_gpu": 4,
+      "typical_memory_gb": 64,
+      "business_impact": "$500K per hour of SLA breach due to fraud losses",
+      "personality": "balanced",
+      "priority": "critical"
+    },
+    "payments_api": {
+      "description": "Payment processing API gateway",
+      "sla": "10,000 TPS sustained",
+      "typical_cpu": 8,
+      "typical_gpu": 0,
+      "typical_memory_gb": 32,
+      "business_impact": "$200K per minute of payment failures",
+      "personality": "aggressive",
+      "priority": "high"
+    },
+    "analytics": {
+      "description": "Business analytics batch processing",
+      "sla": "Batch complete within 4-hour window",
+      "typical_cpu": 32,
+      "typical_gpu": 8,
+      "typical_memory_gb": 256,
+      "business_impact": "Delayed reporting, management visibility loss",
+      "personality": "conservative",
+      "priority": "normal",
+      "can_defer_ticks": 3
+    },
+    "ml_training": {
+      "description": "ML model retraining pipeline",
+      "sla": "Model refresh within 24-hour cycle",
+      "typical_cpu": 16,
+      "typical_gpu": 16,
+      "typical_memory_gb": 512,
+      "business_impact": "Model staleness, prediction accuracy degradation",
+      "personality": "conservative",
+      "priority": "low",
+      "can_defer_ticks": 5
+    }
+  },
+  "negotiation_examples": [
+    {
+      "tick": 3,
+      "scenario": "budget_crunch",
+      "agent": "analytics",
+      "requested_cpu": 32,
+      "proposed_cpu": 22,
+      "negotiation": "COUNTER",
+      "argument": "Batch job window closes in 2 ticks. Minimum viable is 28 CPU cores or job misses SLA.",
+      "final_cpu": 25,
+      "outcome": "PARTIAL_ACCEPT"
+    },
+    {
+      "tick": 7,
+      "scenario": "resource_scarcity",
+      "agent": "payments_api",
+      "requested_cpu": 10,
+      "proposed_cpu": 6,
+      "negotiation": "ESCALATE",
+      "argument": "Payments API at 60% allocation will drop below 10,000 TPS SLA. This is a P0 incident.",
+      "final_cpu": 9,
+      "outcome": "SLA_OVERRIDE"
+    }
+  ]
+}
